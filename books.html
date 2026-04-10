@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Books Collection — My Library</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --gold:     #f5c842;
+      --gold2:    #e5a800;
+      --teal:     #00c9c8;
+      --deep:     #06060f;
+      --navy:     #0b1530;
+      --card:     rgba(255,255,255,0.045);
+      --border:   rgba(245,200,66,0.18);
+      --border2:  rgba(0,201,200,0.18);
+      --white:    #f0eeea;
+      --red:      #ff4d6d;
+      --text-dim: rgba(240,238,234,0.45);
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+
+    body {
+      font-family:'Outfit',sans-serif;
+      background:var(--deep);
+      color:var(--white);
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+
+    /* ─── BG ─── */
+    body::before {
+      content:'';
+      position:fixed; inset:0; z-index:0;
+      background:
+        radial-gradient(ellipse 70% 50% at 5% 30%,  rgba(0,201,200,.09)   0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 95% 10%,  rgba(245,200,66,.09)  0%, transparent 55%),
+        radial-gradient(ellipse 80% 60% at 50% 100%, rgba(11,21,48,.85)    0%, transparent 70%);
+      pointer-events:none;
+    }
+
+    /* ─── TOPBAR ─── */
+    .topbar {
+      position:sticky; top:0; z-index:100;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:16px 40px;
+      background:rgba(6,6,15,.88);
+      backdrop-filter:blur(20px);
+      border-bottom:1px solid var(--border);
+    }
+    .topbar-left { display:flex; align-items:center; gap:28px; }
+    .logo {
+      font-family:'Cormorant Garamond',serif;
+      font-size:1.4rem; font-weight:700;
+      color:var(--gold); letter-spacing:1px;
+      text-decoration:none; display:flex; align-items:center; gap:8px;
+    }
+    .breadcrumb {
+      font-size:0.74rem; letter-spacing:2px;
+      text-transform:uppercase; color:var(--text-dim);
+    }
+    .breadcrumb span { color:var(--teal); }
+    .tb-nav { display:flex; gap:6px; }
+    .tb-nav a {
+      font-size:.68rem; font-weight:500; letter-spacing:2px; text-transform:uppercase;
+      color:rgba(244,244,244,.48); text-decoration:none;
+      padding:7px 14px; border-radius:50px;
+      border:1px solid transparent; transition:all .3s;
+    }
+    .tb-nav a:hover { color:var(--gold); border-color:rgba(245,200,66,.3); background:rgba(245,200,66,.08); }
+    .tb-nav a.active { color:var(--gold); border-color:rgba(245,200,66,.4); background:rgba(245,200,66,.10); }
+
+    .cart-btn {
+      display:flex; align-items:center; gap:8px;
+      background:linear-gradient(135deg,rgba(245,200,66,.13),rgba(0,201,200,.09));
+      border:1px solid rgba(245,200,66,.35);
+      color:var(--white);
+      font-family:'Outfit',sans-serif;
+      font-size:0.78rem; font-weight:600;
+      letter-spacing:1.5px; text-transform:uppercase;
+      padding:10px 22px; border-radius:50px; cursor:pointer;
+      transition:all .3s; position:relative;
+    }
+    .cart-btn:hover {
+      background:linear-gradient(135deg,rgba(245,200,66,.28),rgba(0,201,200,.18));
+      border-color:var(--gold); transform:translateY(-2px);
+      box-shadow:0 8px 25px rgba(245,200,66,.22);
+    }
+    .cart-badge {
+      position:absolute; top:-8px; right:-8px;
+      width:21px; height:21px; background:var(--red);
+      color:#fff; font-size:.65rem; font-weight:700;
+      border-radius:50%; display:flex; align-items:center; justify-content:center;
+      box-shadow:0 2px 8px rgba(255,77,109,.5);
+    }
+    .cart-badge.bump { animation:bump .35s ease; }
+    @keyframes bump { 50%{transform:scale(1.55);} }
+
+    /* ─── HERO ─── */
+    .hero {
+      position:relative; z-index:10;
+      text-align:center; padding:70px 20px 50px;
+      animation:fadeDown .9s ease both;
+    }
+    .hero h1 {
+      font-family:'Cormorant Garamond',serif;
+      font-size:clamp(2.4rem,6vw,4.5rem); font-weight:700;
+      background:linear-gradient(135deg,var(--gold) 0%,#fffacd 45%,var(--teal) 100%);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text; line-height:1.1; margin-bottom:12px; letter-spacing:-1px;
+    }
+    .hero p {
+      font-size:.82rem; letter-spacing:5px; text-transform:uppercase; color:var(--text-dim);
+    }
+
+    /* ─── DIVIDER ─── */
+    .divider {
+      position:relative; z-index:10;
+      display:flex; align-items:center; gap:14px;
+      max-width:400px; margin:0 auto 40px; padding:0 24px;
+    }
+    .divider::before { content:''; flex:1; height:1px; background:linear-gradient(90deg,transparent,var(--gold)); }
+    .divider::after  { content:''; flex:1; height:1px; background:linear-gradient(90deg,var(--gold),transparent); }
+    .gem {
+      width:8px; height:8px; background:var(--gold);
+      transform:rotate(45deg); box-shadow:0 0 10px var(--gold);
+    }
+
+    /* ─── TOOLBAR ─── */
+    .toolbar {
+      position:relative; z-index:10;
+      display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+      gap:14px; max-width:1100px; margin:0 auto 32px; padding:0 24px;
+      animation:fadeUp .8s ease .1s both;
+    }
+    .search-box {
+      display:flex; align-items:center; gap:10px;
+      background:rgba(255,255,255,.05); border:1px solid var(--border2);
+      border-radius:50px; padding:10px 20px; flex:1; min-width:200px; max-width:360px;
+      transition:border-color .3s;
+    }
+    .search-box:focus-within { border-color:var(--gold); }
+    .search-box input {
+      background:none; border:none; outline:none;
+      color:var(--white); font-family:'Outfit',sans-serif;
+      font-size:.85rem; width:100%;
+    }
+    .search-box input::placeholder { color:var(--text-dim); }
+    .search-icon { font-size:1rem; opacity:.5; }
+
+    .filters { display:flex; gap:8px; flex-wrap:wrap; }
+    .filter-btn {
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.1);
+      color:var(--text-dim);
+      font-family:'Outfit',sans-serif;
+      font-size:.72rem; font-weight:500;
+      letter-spacing:1.5px; text-transform:uppercase;
+      padding:8px 16px; border-radius:50px; cursor:pointer;
+      transition:all .25s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background:rgba(245,200,66,.13);
+      border-color:var(--gold); color:var(--gold);
+    }
+
+    .results-count {
+      font-size:.75rem; letter-spacing:2px; text-transform:uppercase; color:var(--text-dim);
+      white-space:nowrap;
+    }
+    .results-count span { color:var(--gold); font-weight:600; }
+
+    /* ─── GRID ─── */
+    .books-grid {
+      position:relative; z-index:10;
+      display:grid;
+      grid-template-columns:repeat(auto-fill, minmax(185px,1fr));
+      gap:22px;
+      max-width:1100px; margin:0 auto 140px; padding:0 24px;
+    }
+
+    /* ─── BOOK CARD ─── */
+    .book-card {
+      background:var(--card);
+      border:1px solid var(--border2);
+      border-radius:14px; overflow:hidden;
+      transition:transform .35s, box-shadow .35s, border-color .35s;
+      animation:fadeUp .6s ease both;
+      display:flex; flex-direction:column;
+    }
+    .book-card:hover {
+      transform:translateY(-10px) scale(1.02);
+      border-color:rgba(245,200,66,.5);
+      box-shadow:0 28px 60px rgba(0,0,0,.55), 0 0 30px rgba(245,200,66,.1);
+    }
+
+    .cover {
+      position:relative; width:100%; height:210px; overflow:hidden;
+      background:linear-gradient(135deg,var(--navy),#111830);
+    }
+    .cover img {
+      width:100%; height:100%; object-fit:cover;
+      transition:transform .5s ease; filter:brightness(.92) saturate(1.1);
+    }
+    .book-card:hover .cover img { transform:scale(1.08); }
+    .cover-overlay {
+      position:absolute; inset:0;
+      background:linear-gradient(to bottom, transparent 45%, rgba(6,6,15,.97) 100%);
+    }
+    .badge {
+      position:absolute; top:10px; left:10px;
+      background:var(--gold); color:var(--deep);
+      font-size:.6rem; font-weight:700;
+      letter-spacing:1.5px; text-transform:uppercase;
+      padding:3px 9px; border-radius:20px;
+    }
+    .price-tag {
+      position:absolute; bottom:12px; right:12px;
+      font-family:'Cormorant Garamond',serif;
+      font-size:1.15rem; font-weight:700; color:var(--gold);
+    }
+
+    .info { padding:14px 14px 18px; display:flex; flex-direction:column; flex:1; }
+    .info h3 {
+      font-family:'Cormorant Garamond',serif;
+      font-size:1rem; font-weight:700; color:var(--white);
+      margin-bottom:3px; line-height:1.3;
+    }
+    .info .author { font-size:.72rem; color:var(--teal); letter-spacing:.5px; margin-bottom:4px; }
+    .info .genre  {
+      font-size:.64rem; letter-spacing:1.5px; text-transform:uppercase;
+      color:var(--text-dim); margin-bottom:10px;
+    }
+    .stars { display:flex; gap:1px; margin-bottom:12px; }
+    .s { font-size:.72rem; color:var(--gold); }
+    .s.e { color:rgba(245,200,66,.2); }
+    .spacer { flex:1; }
+
+    .atc-btn {
+      width:100%;
+      background:linear-gradient(135deg,rgba(245,200,66,.1),rgba(0,201,200,.07));
+      border:1px solid rgba(245,200,66,.28);
+      color:var(--white);
+      font-family:'Outfit',sans-serif;
+      font-size:.71rem; font-weight:600; letter-spacing:1.8px; text-transform:uppercase;
+      padding:10px; border-radius:8px; cursor:pointer;
+      display:flex; align-items:center; justify-content:center; gap:6px;
+      transition:all .3s; position:relative; overflow:hidden;
+    }
+    .atc-btn::before {
+      content:''; position:absolute; inset:0;
+      background:linear-gradient(135deg,var(--gold),var(--teal));
+      opacity:0; transition:opacity .3s;
+    }
+    .atc-btn span { position:relative; z-index:1; }
+    .atc-btn:hover { border-color:var(--gold); color:var(--deep); transform:translateY(-2px); }
+    .atc-btn:hover::before { opacity:1; }
+    .atc-btn.added { border-color:var(--teal); animation:addPop .4s ease; }
+    @keyframes addPop { 50%{transform:scale(.96);} }
+
+    /* ─── CART PANEL ─── */
+    .overlay {
+      position:fixed; inset:0; z-index:200;
+      background:rgba(0,0,0,.6); backdrop-filter:blur(4px);
+      opacity:0; pointer-events:none; transition:opacity .3s;
+    }
+    .overlay.open { opacity:1; pointer-events:all; }
+
+    .cart-panel {
+      position:fixed; top:0; right:0; width:370px; height:100vh; z-index:201;
+      background:linear-gradient(180deg,#0c1025,#060612);
+      border-left:1px solid var(--border);
+      transform:translateX(100%);
+      transition:transform .42s cubic-bezier(.22,1,.36,1);
+      display:flex; flex-direction:column; overflow:hidden;
+    }
+    .cart-panel.open { transform:translateX(0); }
+
+    .cp-header {
+      padding:26px 22px 18px;
+      border-bottom:1px solid rgba(245,200,66,.12);
+      display:flex; align-items:center; justify-content:space-between; flex-shrink:0;
+    }
+    .cp-header h2 {
+      font-family:'Cormorant Garamond',serif;
+      font-size:1.45rem; color:var(--gold); letter-spacing:1px;
+    }
+    .cp-close {
+      background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12);
+      color:var(--white); width:34px; height:34px; border-radius:50%;
+      cursor:pointer; font-size:1.1rem;
+      display:flex; align-items:center; justify-content:center; transition:all .2s;
+    }
+    .cp-close:hover { background:rgba(245,200,66,.15); border-color:var(--gold); color:var(--gold); }
+
+    .cp-items { flex:1; overflow-y:auto; padding:18px 22px; }
+    .cp-items::-webkit-scrollbar { width:3px; }
+    .cp-items::-webkit-scrollbar-thumb { background:rgba(245,200,66,.3); border-radius:2px; }
+
+    .cart-empty { text-align:center; padding:55px 20px; }
+    .cart-empty .ei { font-size:3rem; opacity:.35; display:block; margin-bottom:12px; }
+    .cart-empty p { font-size:.82rem; color:var(--text-dim); letter-spacing:1px; }
+
+    .ci {
+      display:flex; gap:12px; padding:12px 0;
+      border-bottom:1px solid rgba(255,255,255,.06);
+      animation:slideIn .3s ease both;
+    }
+    @keyframes slideIn { from{opacity:0;transform:translateX(18px);} }
+    .ci-img {
+      width:50px; height:65px; border-radius:6px; overflow:hidden;
+      border:1px solid rgba(245,200,66,.18); flex-shrink:0;
+    }
+    .ci-img img { width:100%; height:100%; object-fit:cover; }
+    .ci-body { flex:1; }
+    .ci-body h4 { font-family:'Cormorant Garamond',serif; font-size:.9rem; margin-bottom:2px; line-height:1.3; }
+    .ci-body .ca { font-size:.68rem; color:var(--teal); margin-bottom:6px; }
+    .ci-bottom { display:flex; align-items:center; justify-content:space-between; }
+    .ci-price { font-family:'Cormorant Garamond',serif; font-size:1rem; font-weight:700; color:var(--gold); }
+    .qty-row { display:flex; align-items:center; gap:6px; }
+    .qb {
+      width:22px; height:22px;
+      background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14);
+      color:var(--white); border-radius:4px; cursor:pointer; font-size:.85rem;
+      display:flex; align-items:center; justify-content:center; transition:all .2s;
+    }
+    .qb:hover { background:rgba(245,200,66,.18); border-color:var(--gold); color:var(--gold); }
+    .qn { font-size:.8rem; font-weight:600; min-width:14px; text-align:center; }
+    .rb { background:none; border:none; color:rgba(255,77,109,.45); cursor:pointer; font-size:1rem; transition:color .2s; }
+    .rb:hover { color:var(--red); }
+
+    .cp-footer {
+      padding:18px 22px 28px;
+      border-top:1px solid rgba(245,200,66,.12); flex-shrink:0;
+    }
+    .total-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+    .total-row .lbl { font-size:.75rem; letter-spacing:2px; text-transform:uppercase; color:var(--text-dim); }
+    .total-row .amt { font-family:'Cormorant Garamond',serif; font-size:1.6rem; font-weight:700; color:var(--gold); }
+    .checkout {
+      width:100%; background:linear-gradient(135deg,var(--gold),var(--gold2));
+      border:none; color:var(--deep);
+      font-family:'Outfit',sans-serif; font-size:.8rem; font-weight:700;
+      letter-spacing:3px; text-transform:uppercase;
+      padding:15px; border-radius:8px; cursor:pointer;
+      transition:all .3s; box-shadow:0 6px 22px rgba(245,200,66,.28);
+    }
+    .checkout:hover { transform:translateY(-2px); box-shadow:0 12px 35px rgba(245,200,66,.48); }
+
+    /* ─── TOAST ─── */
+    .toast {
+      position:fixed; bottom:24px; left:50%;
+      transform:translateX(-50%) translateY(20px);
+      background:linear-gradient(135deg,rgba(245,200,66,.14),rgba(0,201,200,.1));
+      border:1px solid rgba(245,200,66,.38);
+      backdrop-filter:blur(20px); color:var(--white);
+      font-size:.78rem; font-weight:500; letter-spacing:1px;
+      padding:12px 26px; border-radius:50px; z-index:300;
+      opacity:0; pointer-events:none; transition:opacity .3s, transform .3s; white-space:nowrap;
+    }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      position:fixed; bottom:0; width:100%; z-index:20;
+      background:rgba(6,6,15,.92); border-top:1px solid rgba(245,200,66,.15);
+      padding:12px 20px; text-align:center;
+      font-size:.7rem; letter-spacing:2.5px; text-transform:uppercase;
+      color:rgba(240,238,234,.3); backdrop-filter:blur(12px);
+    }
+    footer span { color:var(--teal); }
+
+    /* ─── NO RESULTS ─── */
+    .no-results {
+      grid-column:1/-1; text-align:center; padding:70px 20px;
+    }
+    .no-results .nr-icon { font-size:3.5rem; display:block; margin-bottom:16px; opacity:.4; }
+    .no-results p { font-size:.9rem; color:var(--text-dim); letter-spacing:1px; }
+
+    /* ─── ANIMS ─── */
+    @keyframes fadeDown { from{opacity:0;transform:translateY(-28px);} to{opacity:1;transform:translateY(0);} }
+    @keyframes fadeUp   { from{opacity:0;transform:translateY(28px);}  to{opacity:1;transform:translateY(0);} }
+
+    @media(max-width:600px){
+      .topbar { padding:12px 16px; }
+      .breadcrumb { display:none; }
+      .books-grid { grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); }
+      .cart-panel { width:100%; }
+      .toolbar { flex-direction:column; align-items:flex-start; }
+      .search-box { max-width:100%; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- CART OVERLAY & PANEL -->
+<div class="overlay" id="overlay" onclick="toggleCart()"></div>
+<div class="cart-panel" id="cartPanel">
+  <div class="cp-header">
+    <h2>🛒 Your Cart</h2>
+    <button class="cp-close" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cp-items" id="cpItems">
+    <div class="cart-empty"><span class="ei">📦</span><p>Your cart is empty.<br>Add some books!</p></div>
+  </div>
+  <div class="cp-footer">
+    <div class="total-row">
+      <span class="lbl">Total</span>
+      <span class="amt" id="cartTotal">₹0</span>
+    </div>
+    <button class="checkout" onclick="checkout()">Proceed to Checkout →</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <a href="index.html" class="logo">📖 My Library</a>
+    <div class="breadcrumb">Home <span>›</span> Books</div>
+  </div>  
+  <nav class="tb-nav">
+    <a href="index.html">🏠 Home</a>
+    <a href="books.html" class="active">📚 Books</a>
+    <a href="magazines.html">📰 Magazines</a>
+    <a href="journals.html">📓 Journals</a>
+    <a href="contact.html">✉️ Contact</a>
+  </nav>
+
+Give a html syntax page of contact for labarary  <button class="cart-btn" onclick="toggleCart()">
+    🛒 Cart
+    <span class="cart-badge" id="cartBadge">0</span>
+  </button>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>Books Collection</h1>
+  <p>50 Handpicked Titles Across Every Genre</p>
+</div>
+<div class="divider"><div class="gem"></div></div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="Search books, authors..." oninput="filterBooks()"/>
+  </div>
+  <div class="filters" id="filters">
+    <button class="filter-btn active" onclick="setFilter('All',this)">All</button>
+    <button class="filter-btn" onclick="setFilter('Fiction',this)">Fiction</button>
+    <button class="filter-btn" onclick="setFilter('Self-Help',this)">Self-Help</button>
+    <button class="filter-btn" onclick="setFilter('Finance',this)">Finance</button>
+    <button class="filter-btn" onclick="setFilter('History',this)">History</button>
+    <button class="filter-btn" onclick="setFilter('Science',this)">Science</button>
+    <button class="filter-btn" onclick="setFilter('Mystery',this)">Mystery</button>
+    <button class="filter-btn" onclick="setFilter('Philosophy',this)">Philosophy</button>
+  </div>
+  <div class="results-count">Showing <span id="countNum">50</span> books</div>
+</div>
+
+<!-- BOOKS GRID -->
+<div class="books-grid" id="booksGrid"></div>
+
+<footer>
+  <p>&copy; 2026 My Library &nbsp;|&nbsp; All Rights Reserved &nbsp;|&nbsp; Made with <span>♥</span></p>
+</footer>
+
+<script>
+// ── 50 BOOKS DATA ──
+const BOOKS = [
+  { id:1,  title:"The Alchemist",               author:"Paulo Coelho",          genre:"Fiction",    price:299, rating:5, badge:"Bestseller", img:"https://images-na.ssl-images-amazon.com/images/I/71aFt4+OTOL.jpg" },
+  { id:2,  title:"Atomic Habits",               author:"James Clear",           genre:"Self-Help",  price:449, rating:5, badge:"Trending",   img:"https://images-na.ssl-images-amazon.com/images/I/91bYsX41DVL.jpg" },
+  { id:3,  title:"Sapiens",                     author:"Yuval Noah Harari",     genre:"History",    price:399, rating:5, badge:"Popular",    img:"https://images-na.ssl-images-amazon.com/images/I/713jIoMO3UL.jpg" },
+  { id:4,  title:"Rich Dad Poor Dad",           author:"Robert Kiyosaki",       genre:"Finance",    price:249, rating:4, badge:"Classic",    img:"https://images-na.ssl-images-amazon.com/images/I/81bsw6fnUiL.jpg" },
+  { id:5,  title:"Think and Grow Rich",         author:"Napoleon Hill",         genre:"Self-Help",  price:199, rating:4, badge:"Classic",    img:"https://images-na.ssl-images-amazon.com/images/I/71UypkUjStL.jpg" },
+  { id:6,  title:"The Psychology of Money",     author:"Morgan Housel",         genre:"Finance",    price:359, rating:5, badge:"New",        img:"https://images-na.ssl-images-amazon.com/images/I/71g2ednj0JL.jpg" },
+  { id:7,  title:"1984",                        author:"George Orwell",         genre:"Fiction",    price:179, rating:5, badge:"Must Read",  img:"https://images-na.ssl-images-amazon.com/images/I/71kxa2vKhbL.jpg" },
+  { id:8,  title:"Deep Work",                   author:"Cal Newport",           genre:"Self-Help",  price:379, rating:4, badge:"",           img:"https://images-na.ssl-images-amazon.com/images/I/71QKQ9mwV7L.jpg" },
+  { id:9,  title:"Homo Deus",                   author:"Yuval Noah Harari",     genre:"History",    price:429, rating:4, badge:"Popular",    img:"https://images-na.ssl-images-amazon.com/images/I/71W1SH9lj8L.jpg" },
+  { id:10, title:"The Power of Habit",          author:"Charles Duhigg",        genre:"Self-Help",  price:329, rating:4, badge:"",           img:"https://images-na.ssl-images-amazon.com/images/I/71QKQ9mwV7L.jpg" },
+  { id:11, title:"To Kill a Mockingbird",       author:"Harper Lee",            genre:"Fiction",    price:219, rating:5, badge:"Classic",    img:"https://images-na.ssl-images-amazon.com/images/I/71FxgtFKcQL.jpg" },
+  { id:12, title:"The Great Gatsby",            author:"F. Scott Fitzgerald",   genre:"Fiction",    price:189, rating:4, badge:"Classic",    img:"https://images-na.ssl-images-amazon.com/images/I/71FxgtFKcQL.jpg" },
+  { id:13, title:"Zero to One",                 author:"Peter Thiel",           genre:"Finance",    price:399, rating:4, badge:"Trending",   img:"https://images-na.ssl-images-amazon.com/images/I/71tO9a7KALL.jpg" },
+  { id:14, title:"Thinking, Fast and Slow",     author:"Daniel Kahneman",       genre:"Science",    price:449, rating:5, badge:"",           img:"https://images-na.ssl-images-amazon.com/images/I/41shZGS-G%2BL.jpg" },
+  { id:15, title:"The Art of War",              author:"Sun Tzu",               genre:"Philosophy", price:149, rating:5, badge:"Classic",    img:"https://images-na.ssl-images-amazon.com/images/I/41f2WKGMIEL.jpg" },
+  { id:16, title:"Brave New World",             author:"Aldous Huxley",         genre:"Fiction",    price:209, rating:4, badge:"Classic",    img:"https://images-na.ssl-images-amazon.com/images/I/81zE42gT3xL.jpg" },
+  { id:17, title:"Harry Potter & the Sorcerer's Stone", author:"J.K. Rowling", genre:"Fiction",    price:349, rating:5, badge:"Bestseller", img:"https://images-na.ssl-images-amazon.com/images/I/81YOuOGFCJL.jpg" },
+  { id:18, title:"The Da Vinci Code",           author:"Dan Brown",             genre:"Mystery",    price:279, rating:4, badge:"Popular",    img:"https://images-na.ssl-images-amazon.com/images/I/91Q5dCjc2KL.jpg" },
+  { id:19, title:"A Brief History of Time",     author:"Stephen Hawking",       genre:"Science",    price:299, rating:5, badge:"Classic",    img:"https://images-na.ssl-images-amazon.com/images/I/71lZEq5S+mL.jpg" },
+  { id:20, title:"The Subtle Art of Not Giving a F*ck", author:"Mark Manson",  genre:"Self-Help",  price:319, rating:4, badge:"Trending",   img:"https://images-na.ssl-images-amazon.com/images/I/71QKQ9mwV7L.jpg" },
+  { id:21, title:"Man's Search for Meaning",    author:"Viktor E. Frankl",      genre:"Philosophy", price:229, rating:5, badge:"Must Read",  img:"https://images-na.ssl-images-amazon.com/images/I/61ewl4b4tUL.jpg" },
+  { id:22, title:"The Monk Who Sold His Ferrari", author:"Robin Sharma",        genre:"Self-Help",  price:259, rating:4, badge:"",           img:"https://images-na.ssl-images-amazon.com/images/I/712oEyJ-5bL.jpg" },
+  { id:23, title:"Ikigai",                      author:"Héctor García",         genre:"Self-Help",  price:289, rating:4, badge:"New",        img:"https://images-na.ssl-images-amazon.com/images/I/71CBdDv5crL.jpg" },
+  { id:24, title:"The Lean Startup",            author:"Eric Ries",             genre:"Finance",    price:369, rating:4, badge:"",           img:"https://images-na.ssl-images-amazon.com/images/I/81-QB7nDh4L.jpg" },
+  { id:25, title:"Educated",                    author:"Tara Westover",         genre:"History",    price:339, rating:5, badge:"Trending",   img:"https://images-na.ssl-images-amazon.com/images/I/81NwOj14S6L.jpg" },
+  { id:26, title:"The Hitchhiker's Guide to the Galaxy", author:"Douglas Adams",genre:"Fiction",   price:229, rating:5, badge:"Classic",    img:"https://images-na.ssl-images-amazon.com/images/I/81XnkHBbyEL.jpg" },
+  { id:27, title:"Dune",                        author:"Frank Herbert",         genre:"Fiction",    price:379, rating:5, badge:"Bestseller", img:"https://images-na.ssl-images-amazon.com/images/I/91g60ZwEfML.jpg" },
+  { id:28, title:"The 48 Laws of Power",        author:"Robert Greene",         genre:"Philosophy", price:449, rating:4, badge:"Popular",    img:"https://images-na.ssl-images-amazon.com/images/I/71k9EM1JQNL.jpg" },
+  { id:29, title:"Good to Great",               author:"Jim Collins",           genre:"Finance",    price:399, rating:4, badge:"",           img:"https://images-na.ssl-images-amazon.com/images/I/71sKOCL6RbL.jpg" },
+  { id:30, title:"The Pragmatic Programmer",    author:"David Thomas",          genre:"Science",    price:499, rating:5, badge:"New",        img:"https://images-na.ssl-images-amazon.com/images/I/71f1jieYHNL.jpg" },
+  { id:31, title:"Meditations",                 author:"Marcus Aurelius",       genre:"Philosophy", price:179, rating:5, badge:"Classic",    img:"https://images-na.ssl-images-amazon.com/images/I/51zyFKDNhlL.jpg" },
+  { id:32, title:"The Catcher in the Rye",      author:"J.D. Salinger",         genre:"Fiction",    price:199, rating:4, badge:"Classic",    img:"https://images-na.ssl-images-amazon.com/images/I/8125BDk3l9L.jpg" },
+  { id:33, title:"Crime and Punishment",        author:"Fyodor Dostoevsky",     genre:"Fiction",    price:239, rating:5, badge:"Classic",    img:"https://images-na.ssl-images-amazon.com/images/I/71FxgtFKcQL.jpg" },
+  { id:34, title:"The Intelligent Investor",    author:"Benjamin Graham",       genre:"Finance",    price:499, rating:5, badge:"Must Read",  img:"https://images-na.ssl-images-amazon.com/images/I/91+t0Di07FL.jpg" },
+  { id:35, title:"Gone Girl",                   author:"Gillian Flynn",         genre:"Mystery",    price:299, rating:4, badge:"Trending",   img:"https://images-na.ssl-images-amazon.com/images/I/91Y0OEQNKCL.jpg" },
+  { id:36, title:"The Girl with the Dragon Tattoo", author:"Stieg Larsson",    genre:"Mystery",    price:319, rating:4, badge:"Popular",    img:"https://images-na.ssl-images-amazon.com/images/I/81I2PK3QJVL.jpg" },
+  { id:37, title:"Outliers",                    author:"Malcolm Gladwell",      genre:"Science",    price:349, rating:4, badge:"",           img:"https://images-na.ssl-images-amazon.com/images/I/41LaFB4BQHL.jpg" },
+  { id:38, title:"The 5 AM Club",               author:"Robin Sharma",          genre:"Self-Help",  price:279, rating:4, badge:"New",        img:"https://images-na.ssl-images-amazon.com/images/I/71k9EM1JQNL.jpg" },
+  { id:39, title:"The Midnight Library",        author:"Matt Haig",             genre:"Fiction",    price:329, rating:5, badge:"New",        img:"https://images-na.ssl-images-amazon.com/images/I/81tCtHFtOgL.jpg" },
+  { id:40, title:"Becoming",                    author:"Michelle Obama",        genre:"History",    price:399, rating:5, badge:"Bestseller", img:"https://images-na.ssl-images-amazon.com/images/I/81h2gWPTYJL.jpg" },
+  { id:41, title:"The 7 Habits of Highly Effective People", author:"Stephen Covey", genre:"Self-Help", price:369, rating:5, badge:"Classic", img:"https://images-na.ssl-images-amazon.com/images/I/71QKQ9mwV7L.jpg" },
+  { id:42, title:"Surely You're Joking Mr. Feynman!", author:"Richard Feynman", genre:"Science",   price:309, rating:5, badge:"Must Read",  img:"https://images-na.ssl-images-amazon.com/images/I/714HiqMReNL.jpg" },
+  { id:43, title:"The Four Agreements",         author:"Don Miguel Ruiz",       genre:"Philosophy", price:219, rating:4, badge:"",           img:"https://images-na.ssl-images-amazon.com/images/I/71k9EM1JQNL.jpg" },
+  { id:44, title:"Start with Why",              author:"Simon Sinek",           genre:"Finance",    price:329, rating:4, badge:"Trending",   img:"https://images-na.ssl-images-amazon.com/images/I/71GKjVtOoUL.jpg" },
+  { id:45, title:"The Selfish Gene",            author:"Richard Dawkins",       genre:"Science",    price:359, rating:4, badge:"Classic",    img:"https://images-na.ssl-images-amazon.com/images/I/81NwOj14S6L.jpg" },
+  { id:46, title:"It Ends with Us",             author:"Colleen Hoover",        genre:"Fiction",    price:289, rating:5, badge:"New",        img:"https://images-na.ssl-images-amazon.com/images/I/71RZS0SGKCL.jpg" },
+  { id:47, title:"The Name of the Wind",        author:"Patrick Rothfuss",      genre:"Fiction",    price:349, rating:5, badge:"Popular",    img:"https://images-na.ssl-images-amazon.com/images/I/91+t0Di07FL.jpg" },
+  { id:48, title:"The Body",                    author:"Bill Bryson",           genre:"Science",    price:369, rating:4, badge:"",           img:"https://images-na.ssl-images-amazon.com/images/I/71W1SH9lj8L.jpg" },
+  { id:49, title:"Never Finished",              author:"David Goggins",         genre:"Self-Help",  price:419, rating:5, badge:"New",        img:"https://images-na.ssl-images-amazon.com/images/I/71bYDKLVJkL.jpg" },
+  { id:50, title:"The Lord of the Rings",       author:"J.R.R. Tolkien",        genre:"Fiction",    price:549, rating:5, badge:"Bestseller", img:"https://images-na.ssl-images-amazon.com/images/I/71jLBXtWJWL.jpg" },
+];
+
+// ── STATE ──
+let cart        = [];
+let activeFilter= 'All';
+let searchQuery = '';
+
+// ── RENDER GRID ──
+function renderGrid() {
+  const grid    = document.getElementById('booksGrid');
+  const filtered= BOOKS.filter(b => {
+    const matchG = activeFilter === 'All' || b.genre === activeFilter;
+    const q      = searchQuery.toLowerCase();
+    const matchS = !q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q);
+    return matchG && matchS;
+  });
+
+  document.getElementById('countNum').textContent = filtered.length;
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="no-results"><span class="nr-icon">🔍</span><p>No books found. Try a different search.</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map((b, i) => `
+    <div class="book-card" style="animation-delay:${Math.min(i*0.04,1)}s">
+      <div class="cover">
+        <img src="${b.img}" alt="${b.title}" loading="lazy"
+          onerror="this.src='https://placehold.co/200x210/0d1b3e/f5c842?text=📚'"/>
+        <div class="cover-overlay"></div>
+        ${b.badge ? `<div class="badge">${b.badge}</div>` : ''}
+        <div class="price-tag">₹${b.price}</div>
+      </div>
+      <div class="info">
+        <h3>${b.title}</h3>
+        <div class="author">${b.author}</div>
+        <div class="genre">${b.genre}</div>
+        <div class="stars">
+          ${[1,2,3,4,5].map(s=>`<span class="s${s>b.rating?' e':''}"">★</span>`).join('')}
+        </div>
+        <div class="spacer"></div>
+        <button class="atc-btn" id="btn-${b.id}" onclick="addToCart(${b.id})">
+          <span>🛒 Add to Cart</span>
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── FILTER ──
+function setFilter(g, el) {
+  activeFilter = g;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderGrid();
+}
+function filterBooks() {
+  searchQuery = document.getElementById('searchInput').value;
+  renderGrid();
+}
+
+// ── CART ──
+function addToCart(id) {
+  const book = BOOKS.find(b => b.id === id);
+  const ex   = cart.find(c => c.id === id);
+  ex ? ex.qty++ : cart.push({...book, qty:1});
+  updateCartUI();
+  animBtn(id);
+  showToast(`✨ "${book.title}" added to cart!`);
+}
+function animBtn(id) {
+  const btn = document.getElementById(`btn-${id}`);
+  if (!btn) return;
+  btn.classList.add('added');
+  btn.querySelector('span').textContent = '✓ Added!';
+  setTimeout(() => { btn.classList.remove('added'); btn.querySelector('span').textContent = '🛒 Add to Cart'; }, 1200);
+  const badge = document.getElementById('cartBadge');
+  badge.classList.add('bump');
+  setTimeout(() => badge.classList.remove('bump'), 400);
+}
+function removeItem(id) { cart = cart.filter(c => c.id !== id); updateCartUI(); }
+function changeQty(id, d) {
+  const item = cart.find(c => c.id === id);
+  if (!item) return;
+  item.qty += d;
+  if (item.qty <= 0) removeItem(id);
+  else updateCartUI();
+}
+function updateCartUI() {
+  const total = cart.reduce((s,c) => s + c.qty*c.price, 0);
+  const count = cart.reduce((s,c) => s + c.qty, 0);
+  document.getElementById('cartBadge').textContent = count;
+  document.getElementById('cartTotal').textContent = `₹${total}`;
+  const el = document.getElementById('cpItems');
+  if (!cart.length) {
+    el.innerHTML = `<div class="cart-empty"><span class="ei">📦</span><p>Your cart is empty.<br>Add some books!</p></div>`;
+    return;
+  }
+  el.innerHTML = cart.map(it => `
+    <div class="ci">
+      <div class="ci-img"><img src="${it.img}" alt="${it.title}" onerror="this.src='https://placehold.co/50x65/0d1b3e/f5c842?text=📚'"/></div>
+      <div class="ci-body">
+        <h4>${it.title}</h4>
+        <div class="ca">${it.author}</div>
+        <div class="ci-bottom">
+          <span class="ci-price">₹${it.price * it.qty}</span>
+          <div class="qty-row">
+            <button class="qb" onclick="changeQty(${it.id},-1)">−</button>
+            <span class="qn">${it.qty}</span>
+            <button class="qb" onclick="changeQty(${it.id},1)">+</button>
+            <button class="rb" onclick="removeItem(${it.id})" title="Remove">🗑</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+function toggleCart() {
+  document.getElementById('cartPanel').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('open');
+}
+function checkout() {
+  if (!cart.length) { showToast('⚠️ Your cart is empty!'); return; }
+  const total = cart.reduce((s,c) => s + c.qty*c.price, 0);
+  showToast(`✅ Order placed! Total: ₹${total}`);
+  cart = []; updateCartUI(); toggleCart();
+}
+
+// ── TOAST ──
+let tt;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── INIT ──
+renderGrid();
+</script>
+</body>
+</html>

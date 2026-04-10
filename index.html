@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Library — Home</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #f5c842;
+      --gold-dim: rgba(245,200,66,0.18);
+      --deep: #060612;
+      --navy: #0d1b3e;
+      --teal: #00c9c8;
+      --teal-dim: rgba(0,201,200,0.15);
+      --white: #f0eeea;
+      --card-bg: rgba(255,255,255,0.05);
+      --cart-red: #ff4d6d;
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--deep);
+      color: var(--white);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── ANIMATED BACKGROUND ── */
+    .bg-layer {
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 10% 40%, rgba(0,201,200,0.10) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 90% 15%, rgba(245,200,66,0.10) 0%, transparent 55%),
+        radial-gradient(ellipse 70% 70% at 50% 100%, rgba(13,27,62,0.9) 0%, transparent 70%);
+    }
+
+    .stars {
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        radial-gradient(1px 1px at 15% 12%, rgba(255,255,255,0.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 35% 55%, rgba(255,255,255,0.4) 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 60% 20%, rgba(255,255,255,0.7) 0%, transparent 100%),
+        radial-gradient(1px 1px at 80% 70%, rgba(255,255,255,0.4) 0%, transparent 100%),
+        radial-gradient(1px 1px at 25% 80%, rgba(255,255,255,0.3) 0%, transparent 100%),
+        radial-gradient(2px 2px at 70% 45%, rgba(245,200,66,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 90% 90%, rgba(0,201,200,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 50% 35%, rgba(255,255,255,0.3) 0%, transparent 100%);
+    }
+
+    /* ── MARQUEE ── */
+    .marquee-wrapper {
+      position: relative; z-index: 20;
+      background: linear-gradient(90deg, #07081c, #0d1b3e, #07081c);
+      border-bottom: 1px solid rgba(245,200,66,0.4);
+      padding: 9px 0;
+      overflow: hidden;
+    }
+    .marquee-wrapper::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(90deg, var(--deep) 0%, transparent 8%, transparent 92%, var(--deep) 100%);
+      z-index: 2; pointer-events: none;
+    }
+    marquee {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 3px;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    marquee span { margin: 0 30px; color: var(--teal); opacity: 0.7; }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 40px;
+      background: rgba(6,6,18,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(245,200,66,0.12);
+    }
+    .topbar-left { display:flex; align-items:center; gap:28px; }
+    .topbar-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 1px;
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none;
+    }
+    .topbar-logo span { font-size: 1.6rem; }
+    .topbar-nav { display:flex; gap:6px; }
+    .topbar-nav a {
+      font-size: .68rem; font-weight: 500; letter-spacing: 2px;
+      text-transform: uppercase; color: rgba(244,244,244,.48);
+      text-decoration: none; padding: 7px 14px; border-radius: 50px;
+      border: 1px solid transparent; transition: all .3s;
+    }
+    .topbar-nav a:hover { color: var(--gold); border-color: rgba(245,200,66,.3); background: rgba(245,200,66,.08); }
+    .topbar-nav a.active { color: var(--gold); border-color: rgba(245,200,66,.4); background: rgba(245,200,66,.10); }
+    .cart-btn {
+      display: flex; align-items: center; gap: 10px;
+      background: linear-gradient(135deg, rgba(245,200,66,0.15), rgba(0,201,200,0.1));
+      border: 1px solid rgba(245,200,66,0.4);
+      color: var(--white);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 10px 22px;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+    }
+    .cart-btn:hover {
+      background: linear-gradient(135deg, rgba(245,200,66,0.3), rgba(0,201,200,0.2));
+      border-color: var(--gold);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(245,200,66,0.25);
+    }
+    .cart-count {
+      position: absolute;
+      top: -8px; right: -8px;
+      width: 22px; height: 22px;
+      background: var(--cart-red);
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 700;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 8px rgba(255,77,109,0.5);
+      transition: transform 0.3s;
+    }
+    .cart-count.bump { animation: bump 0.35s ease; }
+    @keyframes bump {
+      0%  { transform: scale(1); }
+      50% { transform: scale(1.5); }
+      100%{ transform: scale(1); }
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: relative; z-index: 10;
+      text-align: center;
+      padding: 80px 20px 50px;
+      animation: fadeDown 0.9s ease both;
+    }
+    .logo-ring {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 96px; height: 96px;
+      border: 2px solid var(--gold);
+      border-radius: 50%;
+      font-size: 2.4rem;
+      margin-bottom: 24px;
+      box-shadow: 0 0 40px rgba(245,200,66,0.35), inset 0 0 25px rgba(245,200,66,0.08);
+      animation: pulseGlow 3s ease-in-out infinite;
+      position: relative;
+    }
+    .logo-ring::after {
+      content: '';
+      position: absolute; inset: -8px;
+      border: 1px solid rgba(245,200,66,0.2);
+      border-radius: 50%;
+    }
+    @keyframes pulseGlow {
+      0%,100% { box-shadow: 0 0 20px rgba(245,200,66,0.25); }
+      50%      { box-shadow: 0 0 60px rgba(245,200,66,0.6), 0 0 20px rgba(0,201,200,0.3); }
+    }
+    header h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.5rem, 7vw, 5rem);
+      font-weight: 700;
+      background: linear-gradient(135deg, #f5c842 0%, #fffacd 45%, #00c9c8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.1;
+      margin-bottom: 14px;
+      letter-spacing: -1px;
+    }
+    header p {
+      font-size: 0.85rem;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: rgba(240,238,234,0.4);
+      font-weight: 300;
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      position: relative; z-index: 10;
+      display: flex; align-items: center; justify-content: center;
+      gap: 14px;
+      margin: 0 auto 50px;
+      max-width: 400px;
+      padding: 0 24px;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px;
+    }
+    .divider::before { background: linear-gradient(90deg, transparent, var(--gold)); }
+    .divider::after  { background: linear-gradient(90deg, var(--gold), transparent); }
+    .divider-gem {
+      width: 8px; height: 8px;
+      background: var(--gold);
+      transform: rotate(45deg);
+      box-shadow: 0 0 10px var(--gold), 0 0 20px rgba(245,200,66,0.4);
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: relative; z-index: 10;
+      display: flex; justify-content: center; flex-wrap: wrap;
+      gap: 12px;
+      padding: 0 20px 60px;
+      animation: fadeUp 0.9s ease 0.2s both;
+    }
+    nav a {
+      text-decoration: none;
+      color: rgba(240,238,234,0.8);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 500;
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 11px 26px;
+      border: 1px solid rgba(245,200,66,0.25);
+      border-radius: 4px;
+      background: rgba(255,255,255,0.04);
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+      position: relative; overflow: hidden;
+    }
+    nav a::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(245,200,66,0.12), rgba(0,201,200,0.12));
+      opacity: 0; transition: opacity 0.3s;
+    }
+    nav a:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(245,200,66,0.2);
+    }
+    nav a:hover::before { opacity: 1; }
+
+    /* ── SECTION TITLE ── */
+    .section-title {
+      position: relative; z-index: 10;
+      text-align: center;
+      margin-bottom: 40px;
+      animation: fadeUp 0.9s ease 0.35s both;
+    }
+    .section-title h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+    .section-title p {
+      font-size: 0.8rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: rgba(240,238,234,0.35);
+    }
+
+    /* ── BOOK CARDS GRID ── */
+    .books-grid {
+      position: relative; z-index: 10;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 24px;
+      max-width: 1000px;
+      margin: 0 auto 80px;
+      padding: 0 24px;
+      animation: fadeUp 0.9s ease 0.45s both;
+    }
+
+    .book-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(0,201,200,0.15);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: transform 0.35s, box-shadow 0.35s, border-color 0.35s;
+      position: relative;
+    }
+    .book-card:hover {
+      transform: translateY(-10px) scale(1.02);
+      border-color: rgba(245,200,66,0.5);
+      box-shadow: 0 25px 60px rgba(0,0,0,0.5), 0 0 30px rgba(245,200,66,0.12);
+    }
+
+    .book-cover {
+      position: relative;
+      width: 100%; height: 200px;
+      overflow: hidden;
+    }
+    .book-cover img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+      filter: brightness(0.9) saturate(1.1);
+    }
+    .book-card:hover .book-cover img {
+      transform: scale(1.08);
+    }
+    .book-cover-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom, transparent 40%, rgba(6,6,18,0.95) 100%);
+    }
+    .book-badge {
+      position: absolute; top: 10px; left: 10px;
+      background: var(--gold);
+      color: var(--deep);
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+    .book-price-tag {
+      position: absolute; bottom: 14px; right: 12px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .book-info {
+      padding: 16px 16px 20px;
+    }
+    .book-info h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+    .book-info .author {
+      font-size: 0.74rem;
+      color: var(--teal);
+      letter-spacing: 1px;
+      font-weight: 400;
+      margin-bottom: 10px;
+    }
+    .book-info .genre {
+      font-size: 0.68rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: rgba(240,238,234,0.35);
+      margin-bottom: 14px;
+    }
+    .stars-row { display: flex; gap: 2px; margin-bottom: 14px; }
+    .star { color: var(--gold); font-size: 0.75rem; }
+    .star.empty { color: rgba(245,200,66,0.2); }
+
+    .add-cart-btn {
+      width: 100%;
+      background: linear-gradient(135deg, rgba(245,200,66,0.12), rgba(0,201,200,0.08));
+      border: 1px solid rgba(245,200,66,0.3);
+      color: var(--white);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 11px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      position: relative; overflow: hidden;
+    }
+    .add-cart-btn::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, var(--gold), var(--teal));
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .add-cart-btn span { position: relative; z-index: 1; }
+    .add-cart-btn:hover {
+      border-color: var(--gold);
+      color: var(--deep);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(245,200,66,0.3);
+    }
+    .add-cart-btn:hover::before { opacity: 1; }
+    .add-cart-btn.added {
+      border-color: var(--teal);
+      animation: addedPulse 0.4s ease;
+    }
+    @keyframes addedPulse {
+      0%  { transform: scale(1); }
+      50% { transform: scale(0.96); }
+      100%{ transform: scale(1); }
+    }
+
+    /* ── CART PANEL ── */
+    .cart-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .cart-overlay.open { opacity: 1; pointer-events: all; }
+
+    .cart-panel {
+      position: fixed; top: 0; right: 0;
+      width: 360px; height: 100vh;
+      z-index: 201;
+      background: linear-gradient(180deg, #0d1028 0%, #060612 100%);
+      border-left: 1px solid rgba(245,200,66,0.2);
+      transform: translateX(100%);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    .cart-panel.open { transform: translateX(0); }
+
+    .cart-header {
+      padding: 28px 24px 20px;
+      border-bottom: 1px solid rgba(245,200,66,0.12);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .cart-header h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      color: var(--gold);
+      letter-spacing: 1px;
+    }
+    .cart-close {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--white);
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.2rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .cart-close:hover {
+      background: rgba(245,200,66,0.15);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px;
+    }
+    .cart-items::-webkit-scrollbar { width: 4px; }
+    .cart-items::-webkit-scrollbar-track { background: transparent; }
+    .cart-items::-webkit-scrollbar-thumb { background: rgba(245,200,66,0.3); border-radius: 2px; }
+
+    .cart-empty {
+      text-align: center;
+      padding: 60px 20px;
+    }
+    .cart-empty .empty-icon { font-size: 3rem; margin-bottom: 14px; display: block; opacity: 0.4; }
+    .cart-empty p {
+      font-size: 0.85rem;
+      color: rgba(240,238,234,0.4);
+      letter-spacing: 1px;
+    }
+
+    .cart-item {
+      display: flex; gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      animation: slideIn 0.3s ease both;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    .cart-item-img {
+      width: 54px; height: 70px;
+      border-radius: 6px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid rgba(245,200,66,0.2);
+    }
+    .cart-item-img img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+    .cart-item-info { flex: 1; }
+    .cart-item-info h4 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: 3px;
+      line-height: 1.3;
+    }
+    .cart-item-info .c-author {
+      font-size: 0.72rem; color: var(--teal); margin-bottom: 8px;
+    }
+    .cart-item-bottom {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .cart-item-price {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.05rem; font-weight: 700;
+      color: var(--gold);
+    }
+    .cart-qty {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .qty-btn {
+      width: 24px; height: 24px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: var(--white);
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .qty-btn:hover { background: rgba(245,200,66,0.2); border-color: var(--gold); color: var(--gold); }
+    .qty-num {
+      font-size: 0.85rem; font-weight: 600; min-width: 16px; text-align: center;
+    }
+    .remove-btn {
+      background: none; border: none;
+      color: rgba(255,77,109,0.5);
+      cursor: pointer; font-size: 1.1rem;
+      transition: color 0.2s;
+      margin-left: 4px;
+    }
+    .remove-btn:hover { color: var(--cart-red); }
+
+    .cart-footer {
+      padding: 20px 24px 30px;
+      border-top: 1px solid rgba(245,200,66,0.12);
+      flex-shrink: 0;
+    }
+    .cart-total-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 18px;
+    }
+    .cart-total-row .label {
+      font-size: 0.78rem; letter-spacing: 2px; text-transform: uppercase;
+      color: rgba(240,238,234,0.45);
+    }
+    .cart-total-row .total-price {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.6rem; font-weight: 700; color: var(--gold);
+    }
+    .checkout-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--gold), #e5a800);
+      border: none;
+      color: var(--deep);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 6px 24px rgba(245,200,66,0.3);
+    }
+    .checkout-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 35px rgba(245,200,66,0.5);
+    }
+
+    /* ── FEATURE CARDS ── */
+    .cards-section {
+      position: relative; z-index: 10;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 18px;
+      max-width: 900px;
+      margin: 80px auto 30px;
+      padding: 0 24px;
+      animation: fadeUp 0.9s ease 0.55s both;
+    }
+    .feat-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(0,201,200,0.15);
+      border-radius: 12px;
+      padding: 28px 20px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+      transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+    }
+    .feat-card:hover {
+      transform: translateY(-7px);
+      border-color: rgba(245,200,66,0.4);
+      box-shadow: 0 18px 45px rgba(245,200,66,0.1);
+    }
+    .feat-card .icon { font-size: 2.2rem; margin-bottom: 12px; display: block; }
+    .feat-card h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15rem; color: var(--gold); margin-bottom: 6px;
+    }
+    .feat-card p {
+      font-size: 0.8rem;
+      color: rgba(240,238,234,0.45);
+      line-height: 1.65;
+    }
+
+    /* ── ABOUT ── */
+    .about {
+      position: relative; z-index: 10;
+      max-width: 680px;
+      margin: 80px auto 120px;
+      padding: 40px 36px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(245,200,66,0.14);
+      border-radius: 16px;
+      backdrop-filter: blur(18px);
+      text-align: center;
+      animation: fadeUp 0.9s ease 0.65s both;
+    }
+    .about h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.7rem; color: var(--gold); margin-bottom: 14px;
+    }
+    .about p {
+      font-size: 0.9rem;
+      line-height: 1.9;
+      color: rgba(240,238,234,0.55);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      position: fixed; bottom: 0; width: 100%; z-index: 20;
+      background: rgba(6,6,18,0.92);
+      border-top: 1px solid rgba(245,200,66,0.18);
+      padding: 13px 20px;
+      text-align: center;
+      font-size: 0.72rem;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: rgba(240,238,234,0.3);
+      backdrop-filter: blur(12px);
+    }
+    footer span { color: var(--teal); }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 80px; left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: linear-gradient(135deg, rgba(245,200,66,0.15), rgba(0,201,200,0.1));
+      border: 1px solid rgba(245,200,66,0.4);
+      backdrop-filter: blur(20px);
+      color: var(--white);
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 1px;
+      padding: 12px 24px;
+      border-radius: 50px;
+      z-index: 300;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s, transform 0.3s;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ── KEYFRAMES ── */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      .topbar { padding: 14px 20px; }
+      .books-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+      .cart-panel { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-layer"></div>
+  <div class="stars"></div>
+
+  <!-- CART OVERLAY & PANEL -->
+  <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+  <div class="cart-panel" id="cartPanel">
+    <div class="cart-header">
+      <h2>🛒 Your Cart</h2>
+      <button class="cart-close" onclick="toggleCart()">✕</button>
+    </div>
+    <div class="cart-items" id="cartItems">
+      <div class="cart-empty">
+        <span class="empty-icon">📦</span>
+        <p>Your cart is empty.<br>Add some books!</p>
+      </div>
+    </div>
+    <div class="cart-footer">
+      <div class="cart-total-row">
+        <span class="label">Total</span>
+        <span class="total-price" id="cartTotal">₹0</span>
+      </div>
+      <button class="checkout-btn" onclick="checkout()">Proceed to Checkout →</button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- MARQUEE -->
+  <div class="marquee-wrapper">
+    <marquee behavior="scroll" direction="left" scrollamount="5">
+      📚 Welcome to My Library &nbsp;<span>✦</span>&nbsp; Explore Books, Magazines &amp; Journals &nbsp;<span>✦</span>&nbsp; New Arrivals Every Week &nbsp;<span>✦</span>&nbsp; Knowledge is Power &nbsp;<span>✦</span>&nbsp; 🌟 Discover. Learn. Grow. &nbsp;<span>✦</span>&nbsp; Free Delivery on Orders Above ₹499 &nbsp;<span>✦</span>&nbsp;
+    </marquee>
+  </div>
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <a href="index.html" class="topbar-logo"><span>📖</span> My Library</a>
+      <nav class="topbar-nav">
+        <a href="index.html" class="active">🏠 Home</a>
+        <a href="books.html">📚 Books</a>
+        <a href="magazines.html">📰 Magazines</a>
+        <a href="journals.html">📓 Journals</a>
+        <a href="contact.html">✉️ Contact</a>
+      </nav>
+    </div>
+    <button class="cart-btn" onclick="toggleCart()">
+      🛒 Cart
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-ring">📖</div>
+    <h1>My Home Page</h1>
+    <p>Explore Resources &amp; Links Below</p>
+  </header>
+
+  <div class="divider"><div class="divider-gem"></div></div>
+
+  <!-- NAV -->
+  <nav>
+    <a href="books.html">📚 Books</a>
+    <a href="magazines.html">📰 Magazines</a>
+    <a href="journals.html">📓 Journals</a>
+    <a href="contact.html">✉️ Contact Us</a>
+  </nav>
+
+  <!-- BOOKS SECTION -->
+  <div class="section-title">
+    <h2>Featured Books</h2>
+    <p>Handpicked Selections for You</p>
+  </div>
+
+  <div class="books-grid" id="booksGrid"></div>
+
+  <!-- FEATURE CARDS -->
+  <div class="cards-section">
+    <a href="books.html" class="feat-card" style="text-decoration:none;">
+      <span class="icon">📚</span>
+      <h3>Books</h3>
+      <p>Thousands of titles across every genre and subject.</p>
+    </a>
+    <a href="magazines.html" class="feat-card" style="text-decoration:none;">
+      <span class="icon">📰</span>
+      <h3>Magazines</h3>
+      <p>Latest issues from top publications worldwide.</p>
+    </a>
+    <a href="journals.html" class="feat-card" style="text-decoration:none;">
+      <span class="icon">📓</span>
+      <h3>Journals</h3>
+      <p>Peer-reviewed research and academic journals.</p>
+    </a>
+    <a href="contact.html" class="feat-card" style="text-decoration:none;">
+      <span class="icon">✉️</span>
+      <h3>Contact</h3>
+      <p>Get in touch with our team for help and enquiries.</p>
+    </a>
+  </div>
+
+  <!-- ABOUT -->
+  <div class="about">
+    <h2>About This Page</h2>
+    <p>
+      This homepage showcases a beautifully designed library portal with background effects,
+      smooth animations, and an elegant dark-gold theme. Browse our curated collection
+      of books, magazines, and academic journals — all in one place. Add your favourites
+      to cart and check out with ease.
+    </p>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>&copy; 2026 My Website &nbsp;|&nbsp; All Rights Reserved &nbsp;|&nbsp; Designed with <span>♥</span></p>
+  </footer>
+
+  <script>
+    // ── BOOK DATA ──
+    const books = [
+      {
+        id: 1,
+        title: "The Alchemist",
+        author: "Paulo Coelho",
+        genre: "Fiction",
+        price: 299,
+        rating: 5,
+        badge: "Bestseller",
+        img: "https://images-na.ssl-images-amazon.com/images/I/71aFt4+OTOL.jpg"
+      },
+      {
+        id: 2,
+        title: "Atomic Habits",
+        author: "James Clear",
+        genre: "Self-Help",
+        price: 449,
+        rating: 5,
+        badge: "New",
+        img: "https://images-na.ssl-images-amazon.com/images/I/91bYsX41DVL.jpg"
+      },
+      {
+        id: 3,
+        title: "Sapiens",
+        author: "Yuval Noah Harari",
+        genre: "History",
+        price: 399,
+        rating: 4,
+        badge: "Popular",
+        img: "https://images-na.ssl-images-amazon.com/images/I/713jIoMO3UL.jpg"
+      },
+      {
+        id: 4,
+        title: "Rich Dad Poor Dad",
+        author: "Robert Kiyosaki",
+        genre: "Finance",
+        price: 249,
+        rating: 4,
+        badge: "Classic",
+        img: "https://images-na.ssl-images-amazon.com/images/I/81bsw6fnUiL.jpg"
+      },
+      {
+        id: 5,
+        title: "Think & Grow Rich",
+        author: "Napoleon Hill",
+        genre: "Self-Help",
+        price: 199,
+        rating: 4,
+        badge: "Classic",
+        img: "https://images-na.ssl-images-amazon.com/images/I/71UypkUjStL.jpg"
+      },
+      {
+        id: 6,
+        title: "The Psychology of Money",
+        author: "Morgan Housel",
+        genre: "Finance",
+        price: 359,
+        rating: 5,
+        badge: "Trending",
+        img: "https://images-na.ssl-images-amazon.com/images/I/71g2ednj0JL.jpg"
+      },
+      {
+        id: 7,
+        title: "1984",
+        author: "George Orwell",
+        genre: "Classic",
+        price: 179,
+        rating: 5,
+        badge: "Must Read",
+        img: "https://images-na.ssl-images-amazon.com/images/I/71kxa2vKhbL.jpg"
+      },
+      {
+        id: 8,
+        title: "Deep Work",
+        author: "Cal Newport",
+        genre: "Productivity",
+        price: 379,
+        rating: 4,
+        badge: "New",
+        img: "https://images-na.ssl-images-amazon.com/images/I/71QKQ9mwV7L.jpg"
+      }
+    ];
+
+    // ── CART STATE ──
+    let cart = [];
+
+    // ── RENDER BOOKS ──
+    function renderBooks() {
+      const grid = document.getElementById('booksGrid');
+      grid.innerHTML = books.map(book => `
+        <div class="book-card">
+          <div class="book-cover">
+            <img src="${book.img}" alt="${book.title}" loading="lazy" onerror="this.src='https://via.placeholder.com/200x200/0d1b3e/f5c842?text=📚'">
+            <div class="book-cover-overlay"></div>
+            ${book.badge ? `<div class="book-badge">${book.badge}</div>` : ''}
+            <div class="book-price-tag">₹${book.price}</div>
+          </div>
+          <div class="book-info">
+            <h3>${book.title}</h3>
+            <div class="author">${book.author}</div>
+            <div class="genre">${book.genre}</div>
+            <div class="stars-row">
+              ${[1,2,3,4,5].map(s => `<span class="star ${s <= book.rating ? '' : 'empty'}">★</span>`).join('')}
+            </div>
+            <button class="add-cart-btn" id="btn-${book.id}" onclick="addToCart(${book.id})">
+              <span>🛒 Add to Cart</span>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ── ADD TO CART ──
+    function addToCart(bookId) {
+      const book = books.find(b => b.id === bookId);
+      const existing = cart.find(c => c.id === bookId);
+      if (existing) {
+        existing.qty++;
+      } else {
+        cart.push({ ...book, qty: 1 });
+      }
+      updateCartUI();
+      animateCartBtn(bookId);
+      showToast(`✨ "${book.title}" added to cart!`);
+    }
+
+    function animateCartBtn(bookId) {
+      const btn = document.getElementById(`btn-${bookId}`);
+      if (btn) {
+        btn.classList.add('added');
+        btn.querySelector('span').textContent = '✓ Added!';
+        setTimeout(() => {
+          btn.classList.remove('added');
+          btn.querySelector('span').textContent = '🛒 Add to Cart';
+        }, 1200);
+      }
+      const count = document.getElementById('cartCount');
+      count.classList.add('bump');
+      setTimeout(() => count.classList.remove('bump'), 400);
+    }
+
+    function removeFromCart(bookId) {
+      cart = cart.filter(c => c.id !== bookId);
+      updateCartUI();
+    }
+
+    function changeQty(bookId, delta) {
+      const item = cart.find(c => c.id === bookId);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) removeFromCart(bookId);
+      else updateCartUI();
+    }
+
+    function updateCartUI() {
+      const totalItems = cart.reduce((s, c) => s + c.qty, 0);
+      const totalPrice = cart.reduce((s, c) => s + c.qty * c.price, 0);
+
+      document.getElementById('cartCount').textContent = totalItems;
+      document.getElementById('cartTotal').textContent = `₹${totalPrice}`;
+
+      const itemsEl = document.getElementById('cartItems');
+      if (cart.length === 0) {
+        itemsEl.innerHTML = `
+          <div class="cart-empty">
+            <span class="empty-icon">📦</span>
+            <p>Your cart is empty.<br>Add some books!</p>
+          </div>`;
+        return;
+      }
+      itemsEl.innerHTML = cart.map(item => `
+        <div class="cart-item">
+          <div class="cart-item-img">
+            <img src="${item.img}" alt="${item.title}" onerror="this.src='https://via.placeholder.com/54x70/0d1b3e/f5c842?text=📚'">
+          </div>
+          <div class="cart-item-info">
+            <h4>${item.title}</h4>
+            <div class="c-author">${item.author}</div>
+            <div class="cart-item-bottom">
+              <span class="cart-item-price">₹${item.price * item.qty}</span>
+              <div class="cart-qty">
+                <button class="qty-btn" onclick="changeQty(${item.id}, -1)">−</button>
+                <span class="qty-num">${item.qty}</span>
+                <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+                <button class="remove-btn" onclick="removeFromCart(${item.id})" title="Remove">🗑</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleCart() {
+      const panel = document.getElementById('cartPanel');
+      const overlay = document.getElementById('cartOverlay');
+      panel.classList.toggle('open');
+      overlay.classList.toggle('open');
+    }
+
+    function checkout() {
+      if (cart.length === 0) {
+        showToast('⚠️ Your cart is empty!');
+        return;
+      }
+      const total = cart.reduce((s, c) => s + c.qty * c.price, 0);
+      showToast(`✅ Order placed! Total: ₹${total}`);
+      cart = [];
+      updateCartUI();
+      toggleCart();
+    }
+
+    // ── TOAST ──
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    renderBooks();
+  </script>
+</body>
+</html>

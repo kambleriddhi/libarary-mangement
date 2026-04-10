@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Journals — My Library</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+
+/* ══════════════════════════════════════════
+   ROOT — BOOKS PAGE EXACT COLOR THEME
+══════════════════════════════════════════ */
+:root{
+  /* Books page exact colors */
+  --gold:    #f5c842;
+  --gold2:   #e5a800;
+  --teal:    #00c9c8;
+  --deep:    #06060f;   /* books page darkest bg */
+  --navy:    #0b1530;   /* books page navy card   */
+  --card:    rgba(255,255,255,0.045);
+  --border:  rgba(245,200,66,0.18);
+  --border2: rgba(0,201,200,0.18);
+  --white:   #f0eeea;
+  --red:     #ff4d6d;
+  --dim:     rgba(240,238,234,0.45);
+  --shd:     0 8px 32px rgba(0,0,0,0.55);
+}
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+
+body{
+  font-family:'Outfit',sans-serif;
+  background:var(--deep);
+  color:var(--white);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ══════════════════════════════════════════
+   BOOKS PAGE BACKGROUND — exact match
+   Same as books.html body::before styling
+══════════════════════════════════════════ */
+
+/* Layer 1 — books page gradient mesh */
+.bg-wrap{
+  position:fixed;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(0,201,200,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(245,200,66,0.10) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 80%, rgba(11,21,48,0.85)  0%, transparent 70%),
+    linear-gradient(160deg, #06060f 0%, #0b1530 35%, #030309 65%, #06060f 100%);
+  animation:bgBreath 15s ease-in-out infinite alternate;
+}
+@keyframes bgBreath{
+  0%  {filter:brightness(1)    hue-rotate(0deg);}
+  50% {filter:brightness(1.07) hue-rotate(8deg);}
+  100%{filter:brightness(.94)  hue-rotate(-5deg);}
+}
+
+/* Layer 2 — books page floating orbs: teal + gold */
+.orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0;}
+.o1{
+  width:600px;height:600px;opacity:.38;
+  background:radial-gradient(circle,rgba(0,201,200,0.42),transparent 70%);
+  top:-160px;left:-180px;
+  animation:drift1 22s ease-in-out infinite;
+}
+.o2{
+  width:480px;height:480px;opacity:.32;
+  background:radial-gradient(circle,rgba(245,200,66,0.36),transparent 70%);
+  top:30%;right:-140px;
+  animation:drift2 26s ease-in-out infinite;
+}
+.o3{
+  width:420px;height:420px;opacity:.25;
+  background:radial-gradient(circle,rgba(11,21,48,0.88),transparent 70%);
+  bottom:-100px;left:22%;
+  animation:drift3 20s ease-in-out infinite;
+}
+.o4{
+  width:320px;height:320px;opacity:.20;
+  background:radial-gradient(circle,rgba(0,201,200,0.22),transparent 70%);
+  bottom:20%;right:15%;
+  animation:drift1 24s ease-in-out infinite reverse;
+}
+@keyframes drift1{0%,100%{transform:translate(0,0) scale(1);}   50%{transform:translate(70px,90px)  scale(1.18);}}
+@keyframes drift2{0%,100%{transform:translate(0,0) scale(1);}   50%{transform:translate(-60px,65px) scale(1.12);}}
+@keyframes drift3{0%,100%{transform:translate(0,0) scale(1.1);} 50%{transform:translate(45px,-55px) scale(1);}}
+
+/* Layer 3 — books page star dots */
+.stars{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    radial-gradient(1px 1px at 15% 12%,  rgba(255,255,255,.60) 0%,transparent 100%),
+    radial-gradient(1px 1px at 35% 55%,  rgba(255,255,255,.38) 0%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 60% 20%, rgba(255,255,255,.65) 0%,transparent 100%),
+    radial-gradient(1px 1px at 80% 70%,  rgba(255,255,255,.38) 0%,transparent 100%),
+    radial-gradient(1px 1px at 25% 80%,  rgba(255,255,255,.28) 0%,transparent 100%),
+    radial-gradient(2px 2px at 70% 45%,  rgba(245,200,66,.50)  0%,transparent 100%),
+    radial-gradient(1px 1px at 90% 90%,  rgba(0,201,200,.48)   0%,transparent 100%),
+    radial-gradient(1px 1px at 50% 35%,  rgba(255,255,255,.28) 0%,transparent 100%),
+    radial-gradient(1px 1px at 10% 65%,  rgba(245,200,66,.38)  0%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 42% 8%,rgba(0,201,200,.38)  0%,transparent 100%),
+    radial-gradient(1px 1px at 88% 35%,  rgba(255,255,255,.42) 0%,transparent 100%),
+    radial-gradient(1px 1px at 5%  48%,  rgba(0,201,200,.28)   0%,transparent 100%),
+    radial-gradient(1px 1px at 65% 88%,  rgba(245,200,66,.32)  0%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 78% 8%,rgba(255,255,255,.50) 0%,transparent 100%);
+}
+
+/* Layer 4 — books page subtle grid */
+.grid-overlay{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(0,201,200,.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,201,200,.018) 1px, transparent 1px);
+  background-size:52px 52px;
+  animation:gridDrift 80s linear infinite;
+}
+@keyframes gridDrift{to{background-position:52px 52px;}}
+
+/* Layer 5 — grain */
+.grain{
+  position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.028;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:160px;
+}
+
+/* ══════════════════════════════════════════
+   TOPBAR — books page style
+══════════════════════════════════════════ */
+.topbar{
+  position:sticky;top:0;z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 40px;
+  background:rgba(6,6,15,.88);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.tb-left{display:flex;align-items:center;gap:28px;}
+.logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.45rem;font-weight:700;
+  background:linear-gradient(90deg,var(--gold),var(--teal));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  text-decoration:none;display:flex;align-items:center;gap:8px;letter-spacing:.5px;
+}
+.bc{font-size:.72rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--dim);}
+.bc span{color:var(--gold);}
+.tb-nav{display:flex;gap:6px;}
+.tb-nav a{
+  font-size:.68rem;font-weight:500;letter-spacing:2px;text-transform:uppercase;
+  color:rgba(240,238,234,.48);text-decoration:none;
+  padding:7px 14px;border-radius:50px;
+  border:1px solid transparent;transition:all .3s;
+}
+.tb-nav a:hover{color:var(--gold);border-color:rgba(245,200,66,.3);background:rgba(245,200,66,.08);}
+.tb-nav a.active{color:var(--gold);border-color:rgba(245,200,66,.4);background:rgba(245,200,66,.10);}
+
+/* Cart btn — books page gold border style */
+.cart-btn{
+  display:flex;align-items:center;gap:10px;
+  background:linear-gradient(135deg,rgba(245,200,66,.15),rgba(0,201,200,.10));
+  border:1px solid rgba(245,200,66,.4);
+  color:var(--white);
+  font-family:'Outfit',sans-serif;font-size:.78rem;font-weight:600;
+  letter-spacing:1.5px;text-transform:uppercase;
+  padding:10px 22px;border-radius:50px;cursor:pointer;
+  transition:all .3s;position:relative;overflow:hidden;
+}
+.cart-btn::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--gold),var(--teal));
+  opacity:0;transition:opacity .35s;
+}
+.cart-btn:hover{
+  background:linear-gradient(135deg,rgba(245,200,66,.30),rgba(0,201,200,.20));
+  border-color:var(--gold);color:#000;
+  transform:translateY(-2px);box-shadow:0 8px 25px rgba(245,200,66,.30);
+}
+.cart-btn:hover::before{opacity:1;}
+.cart-btn>*{position:relative;z-index:1;}
+.c-badge{
+  position:absolute;top:-8px;right:-8px;
+  width:22px;height:22px;background:var(--red);
+  color:#fff;font-size:.68rem;font-weight:700;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 8px rgba(255,77,109,.55);transition:transform .3s;
+}
+.c-badge.bump{animation:bump .35s ease;}
+@keyframes bump{50%{transform:scale(1.55);}}
+
+/* ══════════════════════════════════════════
+   HERO — books page gradient style
+══════════════════════════════════════════ */
+.hero{
+  position:relative;z-index:10;
+  text-align:center;padding:80px 20px 52px;
+  animation:fadeDown .9s ease both;
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:.7rem;letter-spacing:5px;text-transform:uppercase;color:var(--teal);
+  margin-bottom:20px;animation:fadeDown .9s ease .1s both;
+}
+.eyebrow::before,.eyebrow::after{
+  content:'';display:inline-block;width:28px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--teal));
+}
+.eyebrow::after{background:linear-gradient(90deg,var(--teal),transparent);}
+
+.hero h1{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2.8rem,7.5vw,6rem);
+  font-weight:700;line-height:1.05;letter-spacing:-2px;
+  margin-bottom:18px;
+}
+/* Books page exact gradient — gold → cream → teal */
+.h1-line1{
+  background:linear-gradient(135deg,var(--gold) 0%,#fffacd 45%,var(--teal) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.h1-line2{color:var(--white);opacity:.85;}
+
+/* Typing row */
+.typing-row{
+  min-height:2rem;font-size:1rem;font-weight:300;
+  color:var(--dim);letter-spacing:.5px;margin-bottom:36px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.t-label{
+  color:var(--gold);font-weight:600;font-size:.76rem;
+  letter-spacing:2px;text-transform:uppercase;
+}
+.t-text{min-width:1px;}
+/* Gold cursor — books page style */
+.cursor{
+  display:inline-block;width:2px;height:1em;
+  background:var(--gold);vertical-align:text-bottom;
+  animation:blink .72s step-end infinite;
+  box-shadow:0 0 8px var(--gold);
+}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+
+/* Hero buttons */
+.hero-btns{
+  display:flex;gap:16px;justify-content:center;flex-wrap:wrap;
+  animation:fadeUp .9s ease .4s both;
+}
+/* Primary — books page gold→teal */
+.btn-pri{
+  position:relative;overflow:hidden;
+  padding:14px 38px;border-radius:50px;cursor:pointer;
+  font-family:'Outfit',sans-serif;font-size:.8rem;font-weight:700;
+  letter-spacing:2px;text-transform:uppercase;color:#000;
+  border:none;
+  background:linear-gradient(135deg,var(--gold),var(--teal));
+  background-size:200%;
+  box-shadow:0 6px 28px rgba(245,200,66,.38);
+  transition:transform .3s,box-shadow .3s;
+  animation:gradMove 4s linear infinite;
+}
+@keyframes gradMove{
+  0%  {background-position:0% 50%;}
+  50% {background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+.btn-pri:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 14px 42px rgba(245,200,66,.52);}
+
+/* Ghost btn */
+.btn-gh{
+  position:relative;overflow:hidden;
+  padding:14px 38px;border-radius:50px;cursor:pointer;
+  font-family:'Outfit',sans-serif;font-size:.8rem;font-weight:600;
+  letter-spacing:2px;text-transform:uppercase;color:var(--white);
+  background:var(--card);
+  border:1px solid rgba(245,200,66,.38);
+  transition:all .35s;backdrop-filter:blur(8px);
+}
+.btn-gh::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(245,200,66,.15),rgba(0,201,200,.15));
+  opacity:0;transition:opacity .3s;
+}
+.btn-gh:hover{color:var(--gold);border-color:var(--gold);transform:translateY(-3px);box-shadow:0 10px 30px rgba(245,200,66,.25);}
+.btn-gh:hover::before{opacity:1;}
+
+/* ══════════════════════════════════════════
+   DIVIDER — books page gold gem
+══════════════════════════════════════════ */
+.gdiv{
+  position:relative;z-index:10;
+  display:flex;align-items:center;gap:16px;
+  max-width:500px;margin:0 auto 48px;padding:0 24px;
+}
+.gdiv::before{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold));}
+.gdiv::after {content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent);}
+.gem{
+  width:10px;height:10px;background:var(--gold);transform:rotate(45deg);
+  box-shadow:0 0 12px var(--gold),0 0 24px rgba(245,200,66,.4);
+}
+
+/* ══════════════════════════════════════════
+   STATS — books page pill style
+══════════════════════════════════════════ */
+.stats{
+  position:relative;z-index:10;
+  display:flex;justify-content:center;flex-wrap:wrap;gap:8px;
+  max-width:720px;margin:0 auto 44px;padding:0 24px;
+  animation:fadeUp .8s ease .2s both;
+}
+.stat-pill{
+  background:linear-gradient(135deg,rgba(245,200,66,.10),rgba(0,201,200,.07));
+  border:1px solid rgba(245,200,66,.28);
+  backdrop-filter:blur(12px);border-radius:50px;padding:8px 20px;
+  font-size:.70rem;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--dim);transition:all .25s;
+}
+.stat-pill span{color:var(--gold);font-weight:700;}
+.stat-pill:hover{
+  background:linear-gradient(135deg,rgba(245,200,66,.18),rgba(0,201,200,.12));
+  border-color:var(--gold);color:var(--white);
+  box-shadow:0 0 14px rgba(245,200,66,.22);
+}
+
+/* ══════════════════════════════════════════
+   TOOLBAR
+══════════════════════════════════════════ */
+.toolbar{
+  position:relative;z-index:10;
+  display:flex;flex-wrap:wrap;align-items:center;gap:12px;
+  max-width:1120px;margin:0 auto 36px;padding:0 24px;
+  animation:fadeUp .8s ease .25s both;
+}
+.srch{
+  display:flex;align-items:center;gap:10px;
+  background:var(--card);border:1px solid var(--border2);
+  border-radius:50px;padding:10px 20px;
+  flex:1;min-width:200px;max-width:340px;
+  backdrop-filter:blur(14px);transition:border-color .3s,box-shadow .3s;
+}
+.srch:focus-within{
+  border-color:rgba(245,200,66,.5);
+  box-shadow:0 0 0 3px rgba(245,200,66,.10);
+}
+.srch input{background:none;border:none;outline:none;color:var(--white);font-family:'Outfit',sans-serif;font-size:.84rem;width:100%;}
+.srch input::placeholder{color:var(--dim);}
+.si{font-size:1rem;opacity:.5;}
+
+.fltrs{display:flex;gap:8px;flex-wrap:wrap;}
+.fb{
+  background:var(--card);border:1px solid var(--border2);
+  color:var(--dim);font-family:'Outfit',sans-serif;font-size:.68rem;font-weight:500;
+  letter-spacing:1.8px;text-transform:uppercase;
+  padding:8px 16px;border-radius:50px;cursor:pointer;
+  backdrop-filter:blur(10px);transition:all .25s;
+}
+.fb:hover,.fb.active{
+  background:linear-gradient(135deg,rgba(245,200,66,.14),rgba(0,201,200,.08));
+  border-color:var(--gold);color:var(--gold);
+  box-shadow:0 0 12px rgba(245,200,66,.20);
+}
+.rc{font-size:.70rem;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin-left:auto;white-space:nowrap;}
+.rc span{color:var(--gold);font-weight:600;}
+
+/* ══════════════════════════════════════════
+   JOURNAL GRID
+══════════════════════════════════════════ */
+.j-grid{
+  position:relative;z-index:10;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));
+  gap:22px;max-width:1120px;margin:0 auto 160px;padding:0 24px;
+}
+
+/* CARD — books page glass card style */
+.jcard{
+  background:var(--card);
+  border:1px solid var(--border2);
+  border-radius:14px;overflow:hidden;
+  backdrop-filter:blur(12px);
+  box-shadow:var(--shd);
+  display:flex;flex-direction:column;
+  position:relative;
+  transition:transform .4s cubic-bezier(.22,1,.36,1),box-shadow .4s,border-color .4s;
+  animation:fadeUp .6s ease both;
+}
+/* Top edge glow — books page style */
+.jcard::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),var(--teal),transparent);
+  opacity:0;transition:opacity .4s;
+}
+.jcard:hover{
+  transform:translateY(-10px) scale(1.02);
+  border-color:var(--teal);
+  box-shadow:0 25px 60px rgba(0,0,0,.6),
+             0 0 32px rgba(0,201,200,.15),
+             inset 0 1px 0 rgba(245,200,66,.08);
+}
+.jcard:hover::after{opacity:1;}
+
+/* cover — books page dark navy bg */
+.jcover{
+  position:relative;width:100%;height:215px;overflow:hidden;
+  background:linear-gradient(135deg,var(--navy),#111830);
+}
+.jcover img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform .55s ease;filter:brightness(.88) saturate(1.12);
+}
+.jcard:hover .jcover img{transform:scale(1.08);}
+.cov-grad{
+  position:absolute;inset:0;
+  background:linear-gradient(to bottom,transparent 35%,rgba(6,6,15,.97) 100%);
+}
+/* Gold sheen sweep — books page */
+.sheen{
+  position:absolute;inset:0;
+  background:linear-gradient(115deg,transparent 26%,rgba(245,200,66,.07) 50%,transparent 74%);
+  transform:translateX(-100%);transition:transform .65s ease;
+}
+.jcard:hover .sheen{transform:translateX(100%);}
+
+/* Badges — books page palette */
+.jbadge{
+  position:absolute;top:11px;left:11px;
+  font-size:.58rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  padding:4px 10px;border-radius:20px;
+}
+.b-new {background:var(--gold); color:#000; box-shadow:0 0 10px rgba(245,200,66,.55);}
+.b-hot {background:var(--red);  color:#fff; box-shadow:0 0 10px rgba(255,77,109,.5);}
+.b-top {background:var(--teal); color:#000; box-shadow:0 0 10px rgba(0,201,200,.5);}
+.b-cite{background:#fffacd;     color:#000;}
+.b-open{background:var(--teal); color:#000; box-shadow:0 0 10px rgba(0,201,200,.45);}
+
+.jprice{
+  position:absolute;bottom:13px;right:13px;
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.15rem;font-weight:700;color:var(--gold);
+  text-shadow:0 0 10px rgba(245,200,66,.4);
+}
+
+/* info */
+.jinfo{padding:14px 15px 18px;display:flex;flex-direction:column;flex:1;}
+.jinfo h3{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1rem;font-weight:700;line-height:1.3;color:var(--white);margin-bottom:3px;
+}
+.j-vol{font-size:.68rem;color:var(--teal);letter-spacing:.5px;margin-bottom:3px;}
+.j-cat{font-size:.62rem;letter-spacing:1.8px;text-transform:uppercase;color:var(--dim);margin-bottom:9px;}
+
+/* Impact Factor — books page gold badge */
+.if-row{display:flex;align-items:center;gap:8px;margin-bottom:11px;}
+.if-label{font-size:.6rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);}
+.if-val{
+  background:rgba(245,200,66,.10);
+  border:1px solid rgba(245,200,66,.30);
+  color:var(--gold);font-size:.7rem;font-weight:700;
+  padding:2px 8px;border-radius:8px;
+}
+.jstars{display:flex;gap:2px;margin-bottom:12px;}
+.jst{font-size:.72rem;color:var(--gold);}
+.jst.e{color:rgba(245,200,66,.15);}
+.spacer{flex:1;}
+
+/* Access Button — books page ATC style */
+.acc-btn{
+  width:100%;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,rgba(245,200,66,.12),rgba(0,201,200,.08));
+  border:1px solid rgba(245,200,66,.30);
+  color:var(--white);font-family:'Outfit',sans-serif;font-size:.69rem;font-weight:600;
+  letter-spacing:2px;text-transform:uppercase;
+  padding:11px;border-radius:8px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  transition:border-color .3s,color .3s,transform .3s;
+}
+.acc-btn .abg{
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--gold),var(--teal));
+  background-size:200%;opacity:0;transition:opacity .35s;
+  animation:abgSlide 3s linear infinite paused;
+}
+@keyframes abgSlide{0%{background-position:0% 50%;}100%{background-position:200% 50%;}}
+.acc-btn:hover .abg{opacity:1;animation-play-state:running;}
+.acc-btn:hover{
+  border-color:var(--gold);color:#000;
+  transform:translateY(-2px);box-shadow:0 8px 24px rgba(245,200,66,.30);
+}
+.acc-btn .rip{
+  position:absolute;border-radius:50%;background:rgba(245,200,66,.35);
+  width:0;height:0;transform:translate(-50%,-50%);
+  transition:width .5s,height .5s,opacity .5s;opacity:1;
+}
+.acc-btn>span{position:relative;z-index:1;}
+.acc-btn.added{border-color:var(--teal);}
+
+/* ══════════════════════════════════════════
+   CART PANEL — books page dark navy
+══════════════════════════════════════════ */
+.ov{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.65);backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .3s;}
+.ov.open{opacity:1;pointer-events:all;}
+.cpanel{
+  position:fixed;top:0;right:0;width:380px;height:100vh;z-index:301;
+  background:linear-gradient(180deg,#0c1025 0%,#06060f 100%);
+  border-left:1px solid var(--border);
+  backdrop-filter:blur(28px);
+  transform:translateX(100%);transition:transform .44s cubic-bezier(.22,1,.36,1);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.cpanel.open{transform:translateX(0);}
+.cphdr{padding:26px 24px 18px;border-bottom:1px solid rgba(245,200,66,.12);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.cphdr h2{
+  font-family:'Cormorant Garamond',serif;font-size:1.45rem;
+  background:linear-gradient(90deg,var(--gold),var(--teal));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.cpclose{width:34px;height:34px;border-radius:50%;cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:var(--white);font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.cpclose:hover{background:rgba(245,200,66,.18);border-color:var(--gold);color:var(--gold);}
+.cpbody{flex:1;overflow-y:auto;padding:18px 24px;}
+.cpbody::-webkit-scrollbar{width:3px;}
+.cpbody::-webkit-scrollbar-thumb{background:rgba(245,200,66,.3);border-radius:2px;}
+.cempty{text-align:center;padding:60px 20px;}
+.cempty .ei{font-size:3rem;opacity:.3;display:block;margin-bottom:14px;}
+.cempty p{font-size:.8rem;color:var(--dim);letter-spacing:1px;}
+.ci{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.05);animation:slideIn .3s ease both;}
+@keyframes slideIn{from{opacity:0;transform:translateX(18px);}}
+.ci-img{width:52px;height:68px;border-radius:6px;overflow:hidden;border:1px solid rgba(245,200,66,.22);flex-shrink:0;}
+.ci-img img{width:100%;height:100%;object-fit:cover;}
+.ci-body{flex:1;}
+.ci-body h4{font-family:'Cormorant Garamond',serif;font-size:.9rem;margin-bottom:2px;line-height:1.3;}
+.ci-vol{font-size:.66rem;color:var(--teal);margin-bottom:6px;}
+.ci-bot{display:flex;align-items:center;justify-content:space-between;}
+.ciprice{font-family:'Cormorant Garamond',serif;font-size:1rem;font-weight:700;color:var(--gold);}
+.qrow{display:flex;align-items:center;gap:6px;}
+.qb{width:22px;height:22px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:var(--white);border-radius:4px;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.qb:hover{background:rgba(245,200,66,.20);border-color:var(--gold);color:var(--gold);}
+.qn{font-size:.8rem;font-weight:600;min-width:14px;text-align:center;}
+.rb{background:none;border:none;color:rgba(255,77,109,.4);cursor:pointer;font-size:1rem;transition:color .2s;}
+.rb:hover{color:var(--red);}
+.cpfoot{padding:18px 24px 28px;border-top:1px solid rgba(245,200,66,.12);flex-shrink:0;}
+.trow{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.trow .lbl{font-size:.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--dim);}
+.trow .amt{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:700;color:var(--gold);}
+.chkout{
+  width:100%;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  background-size:200%;
+  border:none;color:var(--deep);font-family:'Outfit',sans-serif;font-size:.78rem;font-weight:700;
+  letter-spacing:3px;text-transform:uppercase;padding:15px;border-radius:8px;cursor:pointer;
+  box-shadow:0 6px 24px rgba(245,200,66,.32);
+  transition:transform .3s,box-shadow .3s;animation:gradMove 3s linear infinite;
+}
+.chkout:hover{transform:translateY(-2px);box-shadow:0 14px 40px rgba(245,200,66,.50);}
+
+/* ══════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════ */
+.toast{
+  position:fixed;bottom:24px;left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:linear-gradient(135deg,rgba(245,200,66,.15),rgba(0,201,200,.10));
+  border:1px solid rgba(245,200,66,.38);
+  backdrop-filter:blur(20px);color:var(--white);
+  font-size:.76rem;font-weight:500;letter-spacing:1px;
+  padding:12px 26px;border-radius:50px;z-index:500;
+  opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;
+  white-space:nowrap;box-shadow:0 8px 30px rgba(245,200,66,.18);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ══════════════════════════════════════════
+   FOOTER — books page style
+══════════════════════════════════════════ */
+footer{
+  position:fixed;bottom:0;width:100%;z-index:20;
+  background:rgba(6,6,15,.92);
+  border-top:1px solid rgba(245,200,66,.18);
+  padding:12px 20px;text-align:center;
+  font-size:.68rem;letter-spacing:2.5px;text-transform:uppercase;
+  color:rgba(240,238,234,.28);backdrop-filter:blur(12px);
+}
+footer span{color:var(--teal);}
+
+/* No results */
+.nores{grid-column:1/-1;text-align:center;padding:80px 20px;}
+.nores .ni{font-size:3.5rem;display:block;margin-bottom:16px;opacity:.3;}
+.nores p{font-size:.88rem;color:var(--dim);letter-spacing:1px;}
+
+@keyframes fadeDown{from{opacity:0;transform:translateY(-28px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeUp  {from{opacity:0;transform:translateY(28px);}to{opacity:1;transform:translateY(0);}}
+
+@media(max-width:768px){
+  .topbar{padding:12px 16px;} .bc{display:none;}
+  .hero{padding:60px 16px 42px;}
+  .j-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;}
+  .toolbar{flex-direction:column;align-items:flex-start;}
+  .srch{max-width:100%;} .rc{margin-left:0;} .stats{gap:6px;}
+}
+@media(max-width:480px){
+  .cpanel{width:100%;} .hero h1{font-size:2.4rem;letter-spacing:-1px;}
+  .hero-btns{flex-direction:column;align-items:center;}
+  .j-grid{grid-template-columns:repeat(2,1fr);}
+  .o1,.o2,.o3,.o4{width:220px;height:220px;filter:blur(60px);}
+  .grid-overlay{display:none;}
+}
+  </style>
+</head>
+<body>
+
+<!-- BG — BOOKS PAGE EXACT STYLE -->
+<div class="bg-wrap"></div>
+<div class="orb o1"></div>
+<div class="orb o2"></div>
+<div class="orb o3"></div>
+<div class="orb o4"></div>
+<div class="stars"></div>
+<div class="grid-overlay"></div>
+<div class="grain"></div>
+
+<!-- CART -->
+<div class="ov" id="ov" onclick="toggleCart()"></div>
+<div class="cpanel" id="cpanel">
+  <div class="cphdr">
+    <h2>🛒 Cart</h2>
+    <button class="cpclose" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cpbody" id="cpbody">
+    <div class="cempty"><span class="ei">📦</span><p>Cart is empty.<br>Access a journal!</p></div>
+  </div>
+  <div class="cpfoot">
+    <div class="trow"><span class="lbl">Total</span><span class="amt" id="cartTotal">₹0</span></div>
+    <button class="chkout" onclick="checkout()">Proceed to Checkout →</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="tb-left">
+    <a href="index.html" class="logo">📖 My Library</a>
+    <div class="bc">Home <span>›</span> Journals</div>
+  </div>
+  <nav class="tb-nav">
+    <a href="index.html">🏠 Home</a>
+    <a href="books.html">📚 Books</a>
+    <a href="magazines.html">📰 Magazines</a>
+    <a href="journals.html" class="active">📓 Journals</a>
+    <a href="contact.html">✉️ Contact</a>
+  </nav>
+  <button class="cart-btn" onclick="toggleCart()">
+    🛒 Cart
+    <span class="c-badge" id="cBadge">0</span>
+  </button>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="eyebrow">📓 Peer-Reviewed &amp; Academic Collection</div>
+  <h1>
+    <span class="h1-line1">Academic</span><br/>
+    <span class="h1-line2">Journals</span>
+  </h1>
+  <div class="typing-row">
+    <span class="t-label">→</span>
+    <span class="t-text" id="tText"></span><span class="cursor"></span>
+  </div>
+  <div class="hero-btns">
+    <button class="btn-pri" onclick="document.querySelector('.j-grid').scrollIntoView({behavior:'smooth'})">
+      ✦ Browse All Journals
+    </button>
+    <button class="btn-gh" onclick="setF('Open Access',document.querySelector('[data-f=\'Open Access\']'))">
+      🔓 Open Access
+    </button>
+  </div>
+</div>
+
+<div class="gdiv"><div class="gem"></div></div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat-pill"><span>30</span> Journals</div>
+  <div class="stat-pill"><span>8</span> Disciplines</div>
+  <div class="stat-pill"><span>100%</span> Peer Reviewed</div>
+  <div class="stat-pill"><span>IF</span> Impact Factors Listed</div>
+  <div class="stat-pill"><span>2026</span> Latest Issues</div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <div class="srch">
+    <span class="si">🔍</span>
+    <input type="text" id="srchInp" placeholder="Search journals, disciplines…" oninput="filterJ()"/>
+  </div>
+  <div class="fltrs">
+    <button class="fb active" data-f="All"         onclick="setF('All',this)">All</button>
+    <button class="fb" data-f="Medicine"           onclick="setF('Medicine',this)">Medicine</button>
+    <button class="fb" data-f="Science"            onclick="setF('Science',this)">Science</button>
+    <button class="fb" data-f="Technology"         onclick="setF('Technology',this)">Technology</button>
+    <button class="fb" data-f="Psychology"         onclick="setF('Psychology',this)">Psychology</button>
+    <button class="fb" data-f="Business"           onclick="setF('Business',this)">Business</button>
+    <button class="fb" data-f="Environment"        onclick="setF('Environment',this)">Environment</button>
+    <button class="fb" data-f="Open Access"        onclick="setF('Open Access',this)">🔓 Open Access</button>
+  </div>
+  <div class="rc">Showing <span id="rcNum">30</span> journals</div>
+</div>
+
+<!-- JOURNAL GRID -->
+<div class="j-grid" id="jGrid"></div>
+
+<footer>
+  <p>&copy; 2026 My Library &nbsp;|&nbsp; All Rights Reserved &nbsp;|&nbsp; Powered with <span>♥</span></p>
+</footer>
+
+<script>
+const JOURNALS=[
+  {id:1,  title:"Nature",                              vol:"Vol 628, 2026",  disc:"Science",     price:299, if:"69.5",  rating:5, badge:"top",  oa:false, img:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Nature_journal_cover%2C_vol._571%2C_issue_7763%2C_2019.png/400px-Nature_journal_cover%2C_vol._571%2C_issue_7763%2C_2019.png"},
+  {id:2,  title:"Science",                             vol:"Vol 383, 2026",  disc:"Science",     price:279, if:"56.9",  rating:5, badge:"top",  oa:false, img:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Science-logo.svg/400px-Science-logo.svg.png"},
+  {id:3,  title:"The Lancet",                          vol:"Vol 403, 2026",  disc:"Medicine",    price:319, if:"202.7", rating:5, badge:"hot",  oa:false, img:"https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Lancet_journal_cover.jpg/400px-Lancet_journal_cover.jpg"},
+  {id:4,  title:"NEJM",                                vol:"Vol 390, 2026",  disc:"Medicine",    price:349, if:"176.1", rating:5, badge:"top",  oa:false, img:"https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/New_England_Journal_of_Medicine_logo.svg/400px-New_England_Journal_of_Medicine_logo.svg.png"},
+  {id:5,  title:"Cell",                                vol:"Vol 187, 2026",  disc:"Science",     price:289, if:"66.9",  rating:5, badge:"hot",  oa:false, img:"https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Cell_journal_cover.jpg/400px-Cell_journal_cover.jpg"},
+  {id:6,  title:"IEEE Transactions on Neural Networks",vol:"Vol 35, 2026",   disc:"Technology",  price:259, if:"14.3",  rating:4, badge:"new",  oa:false, img:"https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/IEEE_logo.svg/400px-IEEE_logo.svg.png"},
+  {id:7,  title:"PLOS ONE",                            vol:"Vol 21, 2026",   disc:"Science",     price:0,   if:"3.7",   rating:4, badge:"open", oa:true,  img:"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/PLOS_ONE_logo.svg/400px-PLOS_ONE_logo.svg.png"},
+  {id:8,  title:"Journal of Finance",                  vol:"Vol 79, 2026",   disc:"Business",    price:229, if:"8.3",   rating:4, badge:"",     oa:false, img:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/American_Finance_Association_logo.png/400px-American_Finance_Association_logo.png"},
+  {id:9,  title:"Psychological Science",               vol:"Vol 35, 2026",   disc:"Psychology",  price:219, if:"7.4",   rating:4, badge:"new",  oa:false, img:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/APS_logo.svg/400px-APS_logo.svg.png"},
+  {id:10, title:"Nature Climate Change",               vol:"Vol 14, 2026",   disc:"Environment", price:299, if:"29.6",  rating:5, badge:"hot",  oa:false, img:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Nature_Climate_Change.jpg/400px-Nature_Climate_Change.jpg"},
+  {id:11, title:"JAMA",                                vol:"Vol 331, 2026",  disc:"Medicine",    price:269, if:"120.7", rating:5, badge:"top",  oa:false, img:"https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/JAMA_logo.svg/400px-JAMA_logo.svg.png"},
+  {id:12, title:"Nature Medicine",                     vol:"Vol 30, 2026",   disc:"Medicine",    price:309, if:"82.9",  rating:5, badge:"new",  oa:false, img:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Nature_journal_cover%2C_vol._571%2C_issue_7763%2C_2019.png/400px-Nature_journal_cover%2C_vol._571%2C_issue_7763%2C_2019.png"},
+  {id:13, title:"Annual Review of Psychology",         vol:"Vol 75, 2026",   disc:"Psychology",  price:199, if:"23.6",  rating:4, badge:"",     oa:false, img:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/APS_logo.svg/400px-APS_logo.svg.png"},
+  {id:14, title:"Nature Biotechnology",                vol:"Vol 42, 2026",   disc:"Science",     price:299, if:"46.9",  rating:5, badge:"hot",  oa:false, img:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Nature_journal_cover%2C_vol._571%2C_issue_7763%2C_2019.png/400px-Nature_journal_cover%2C_vol._571%2C_issue_7763%2C_2019.png"},
+  {id:15, title:"Science Robotics",                    vol:"Vol 9, 2026",    disc:"Technology",  price:249, if:"26.4",  rating:4, badge:"new",  oa:false, img:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Science-logo.svg/400px-Science-logo.svg.png"},
+  {id:16, title:"Ecology Letters",                     vol:"Vol 27, 2026",   disc:"Environment", price:219, if:"9.5",   rating:4, badge:"",     oa:false, img:"https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Sky_%26_Telescope_magazine_logo.svg/400px-Sky_%26_Telescope_magazine_logo.svg.png"},
+  {id:17, title:"Journal of Marketing",                vol:"Vol 90, 2026",   disc:"Business",    price:209, if:"11.5",  rating:4, badge:"",     oa:false, img:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Fast_Company_logo.svg/400px-Fast_Company_logo.svg.png"},
+  {id:18, title:"eLife",                               vol:"Vol 13, 2026",   disc:"Science",     price:0,   if:"7.7",   rating:4, badge:"open", oa:true,  img:"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/PLOS_ONE_logo.svg/400px-PLOS_ONE_logo.svg.png"},
+  {id:19, title:"Nature Neuroscience",                 vol:"Vol 27, 2026",   disc:"Psychology",  price:289, if:"28.0",  rating:5, badge:"top",  oa:false, img:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Nature_journal_cover%2C_vol._571%2C_issue_7763%2C_2019.png/400px-Nature_journal_cover%2C_vol._571%2C_issue_7763%2C_2019.png"},
+  {id:20, title:"Environmental Science & Technology",  vol:"Vol 58, 2026",   disc:"Environment", price:229, if:"11.4",  rating:4, badge:"",     oa:false, img:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Nature_Climate_Change.jpg/400px-Nature_Climate_Change.jpg"},
+  {id:21, title:"ACM Computing Surveys",               vol:"Vol 56, 2026",   disc:"Technology",  price:239, if:"16.6",  rating:4, badge:"new",  oa:false, img:"https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/IEEE_logo.svg/400px-IEEE_logo.svg.png"},
+  {id:22, title:"Gastroenterology",                    vol:"Vol 166, 2026",  disc:"Medicine",    price:259, if:"33.9",  rating:4, badge:"",     oa:false, img:"https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Lancet_journal_cover.jpg/400px-Lancet_journal_cover.jpg"},
+  {id:23, title:"PNAS",                                vol:"Vol 121, 2026",  disc:"Science",     price:249, if:"12.8",  rating:5, badge:"top",  oa:false, img:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Science-logo.svg/400px-Science-logo.svg.png"},
+  {id:24, title:"Journal of Consumer Research",        vol:"Vol 50, 2026",   disc:"Business",    price:199, if:"7.8",   rating:4, badge:"",     oa:false, img:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Fast_Company_logo.svg/400px-Fast_Company_logo.svg.png"},
+  {id:25, title:"Nature Energy",                       vol:"Vol 9, 2026",    disc:"Environment", price:279, if:"60.9",  rating:5, badge:"hot",  oa:false, img:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Nature_Climate_Change.jpg/400px-Nature_Climate_Change.jpg"},
+  {id:26, title:"Frontiers in Psychology",             vol:"Vol 15, 2026",   disc:"Psychology",  price:0,   if:"4.2",   rating:3, badge:"open", oa:true,  img:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/APS_logo.svg/400px-APS_logo.svg.png"},
+  {id:27, title:"Nature Human Behaviour",              vol:"Vol 8, 2026",    disc:"Psychology",  price:269, if:"29.9",  rating:5, badge:"new",  oa:false, img:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Nature_journal_cover%2C_vol._571%2C_issue_7763%2C_2019.png/400px-Nature_journal_cover%2C_vol._571%2C_issue_7763%2C_2019.png"},
+  {id:28, title:"Artificial Intelligence",             vol:"Vol 330, 2026",  disc:"Technology",  price:249, if:"14.1",  rating:4, badge:"hot",  oa:false, img:"https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/IEEE_logo.svg/400px-IEEE_logo.svg.png"},
+  {id:29, title:"Global Change Biology",               vol:"Vol 30, 2026",   disc:"Environment", price:219, if:"13.2",  rating:4, badge:"",     oa:false, img:"https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Nature_Climate_Change.jpg/400px-Nature_Climate_Change.jpg"},
+  {id:30, title:"BMJ",                                 vol:"Vol 384, 2026",  disc:"Medicine",    price:239, if:"105.7", rating:5, badge:"top",  oa:false, img:"https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/New_England_Journal_of_Medicine_logo.svg/400px-New_England_Journal_of_Medicine_logo.svg.png"},
+];
+
+let cart=[],activeF='All',sq='';
+
+function badgeHTML(b,oa){
+  if(oa) return `<div class="jbadge b-open">🔓 Open Access</div>`;
+  if(!b) return '';
+  const m={new:'b-new New',hot:'b-hot 🔥 Hot',top:'b-top ⭐ Top',cite:'b-cite Highly Cited'};
+  const v=m[b]||'';if(!v)return '';
+  const[c,...r]=v.split(' ');
+  return `<div class="jbadge ${c}">${r.join(' ')}</div>`;
+}
+
+function render(){
+  const grid=document.getElementById('jGrid');
+  const list=JOURNALS.filter(j=>{
+    const gok=activeF==='All'||j.disc===activeF||(activeF==='Open Access'&&j.oa);
+    const q=sq.toLowerCase();
+    const sok=!q||j.title.toLowerCase().includes(q)||j.disc.toLowerCase().includes(q)||j.vol.toLowerCase().includes(q);
+    return gok&&sok;
+  });
+  document.getElementById('rcNum').textContent=list.length;
+  if(!list.length){
+    grid.innerHTML=`<div class="nores"><span class="ni">🔍</span><p>No journals found.<br>Try a different filter.</p></div>`;
+    return;
+  }
+  grid.innerHTML=list.map((j,i)=>`
+    <div class="jcard" style="animation-delay:${Math.min(i*.045,1.2)}s">
+      <div class="jcover">
+        <img src="${j.img}" alt="${j.title}" loading="lazy"
+          onerror="this.src='https://placehold.co/205x215/0b1530/f5c842?text=📓'"/>
+        <div class="cov-grad"></div><div class="sheen"></div>
+        ${badgeHTML(j.badge,j.oa)}
+        <div class="jprice">${j.oa?'Free':'₹'+j.price}</div>
+      </div>
+      <div class="jinfo">
+        <h3>${j.title}</h3>
+        <div class="j-vol">${j.vol}</div>
+        <div class="j-cat">${j.disc}</div>
+        <div class="if-row">
+          <span class="if-label">Impact Factor</span>
+          <span class="if-val">${j.if}</span>
+        </div>
+        <div class="jstars">${[1,2,3,4,5].map(s=>`<span class="jst${s>j.rating?' e':''}">★</span>`).join('')}</div>
+        <div class="spacer"></div>
+        <button class="acc-btn" id="abtn-${j.id}" onclick="addToCart(${j.id},event)">
+          <div class="abg"></div>
+          <span>📓 ${j.oa?'Access Free':'Get Access'}</span>
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function setF(f,el){activeF=f;document.querySelectorAll('.fb').forEach(b=>b.classList.remove('active'));el.classList.add('active');render();}
+function filterJ(){sq=document.getElementById('srchInp').value;render();}
+
+function addToCart(id,e){
+  const j=JOURNALS.find(x=>x.id===id);
+  const ex=cart.find(c=>c.id===id);
+  ex?ex.qty++:cart.push({...j,qty:1});
+  updateCart();animBtn(id);
+  showToast(`📓 "${j.title}" added to cart!`);
+  const btn=document.getElementById(`abtn-${id}`);
+  if(btn){
+    const r=document.createElement('div');r.className='rip';
+    const rect=btn.getBoundingClientRect();
+    r.style.left=(e.clientX-rect.left)+'px';r.style.top=(e.clientY-rect.top)+'px';
+    btn.appendChild(r);
+    requestAnimationFrame(()=>{r.style.width='280px';r.style.height='280px';r.style.opacity='0';});
+    setTimeout(()=>r.remove(),600);
+  }
+}
+function animBtn(id){
+  const btn=document.getElementById(`abtn-${id}`);if(!btn)return;
+  btn.classList.add('added');btn.querySelector('span').textContent='✓ Added!';
+  setTimeout(()=>{btn.classList.remove('added');const j=JOURNALS.find(x=>x.id===id);btn.querySelector('span').textContent=j.oa?'📓 Access Free':'📓 Get Access';},1400);
+  const b=document.getElementById('cBadge');b.classList.add('bump');setTimeout(()=>b.classList.remove('bump'),400);
+}
+function removeItem(id){cart=cart.filter(c=>c.id!==id);updateCart();}
+function chQty(id,d){const it=cart.find(c=>c.id===id);if(!it)return;it.qty+=d;if(it.qty<=0)removeItem(id);else updateCart();}
+function updateCart(){
+  const total=cart.reduce((s,c)=>s+c.qty*c.price,0);
+  const count=cart.reduce((s,c)=>s+c.qty,0);
+  document.getElementById('cBadge').textContent=count;
+  document.getElementById('cartTotal').textContent=`₹${total}`;
+  const el=document.getElementById('cpbody');
+  if(!cart.length){el.innerHTML=`<div class="cempty"><span class="ei">📦</span><p>Cart is empty.<br>Access a journal!</p></div>`;return;}
+  el.innerHTML=cart.map(it=>`
+    <div class="ci">
+      <div class="ci-img"><img src="${it.img}" alt="${it.title}" onerror="this.src='https://placehold.co/52x68/0b1530/f5c842?text=📓'"/></div>
+      <div class="ci-body">
+        <h4>${it.title}</h4><div class="ci-vol">${it.vol}</div>
+        <div class="ci-bot">
+          <span class="ciprice">${it.oa?'Free':'₹'+(it.price*it.qty)}</span>
+          <div class="qrow">
+            <button class="qb" onclick="chQty(${it.id},-1)">−</button>
+            <span class="qn">${it.qty}</span>
+            <button class="qb" onclick="chQty(${it.id},1)">+</button>
+            <button class="rb" onclick="removeItem(${it.id})">🗑</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+function toggleCart(){document.getElementById('cpanel').classList.toggle('open');document.getElementById('ov').classList.toggle('open');}
+function checkout(){
+  if(!cart.length){showToast('⚠️ Cart is empty!');return;}
+  const total=cart.reduce((s,c)=>s+c.qty*c.price,0);
+  showToast(`✅ Order placed! Total: ₹${total}`);
+  cart=[];updateCart();toggleCart();
+}
+let tt;
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2800);}
+
+/* TYPING */
+const PHRASES=["Explore peer-reviewed research…","Medicine, Science, Technology & more.","Impact factors listed for every journal.","Open Access journals — read for free.","Stay ahead with the latest publications. ✦","Knowledge that drives the world forward."];
+let pi=0,ci=0,del=false,wt=0;
+const tEl=document.getElementById('tText');
+function type(){
+  const cur=PHRASES[pi];
+  if(wt>0){wt--;setTimeout(type,80);return;}
+  if(!del){ci++;tEl.textContent=cur.slice(0,ci);if(ci>=cur.length){del=true;wt=30;setTimeout(type,80);}else setTimeout(type,52);}
+  else{ci--;tEl.textContent=cur.slice(0,ci);if(ci===0){del=false;pi=(pi+1)%PHRASES.length;setTimeout(type,320);}else setTimeout(type,26);}
+}
+setTimeout(type,1000);
+render();
+</script>
+</body>
+</html>

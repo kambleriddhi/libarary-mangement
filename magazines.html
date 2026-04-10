@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Magazines — My Library</title>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Epilogue:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --ink:#0c0910; --ink2:#14101e;
+  --rose:#ff3f6c; --amber:#ffb830;
+  --sky:#38d9f5;  --lime:#a3ff6f;
+  --cream:#fdf6ec; --paper:#f5ede0;
+  --dim:rgba(253,246,236,.46);
+  --glass:rgba(255,255,255,.055);
+  --glb:rgba(255,255,255,.10);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Epilogue',sans-serif;background:var(--ink);color:var(--cream);min-height:100vh;overflow-x:hidden;}
+
+/* ── BG ── */
+.bg-base{
+  position:fixed;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 140% 100% at 0% 0%,   #1a0025 0%,transparent 50%),
+    radial-gradient(ellipse 120% 90%  at 100% 0%,  #00101f 0%,transparent 48%),
+    radial-gradient(ellipse 110% 80%  at 50% 120%, #1f0018 0%,transparent 55%),
+    linear-gradient(160deg,#0c0910 0%,#130020 35%,#07101a 65%,#0c0910 100%);
+  animation:bgBreath 16s ease-in-out infinite alternate;
+}
+@keyframes bgBreath{
+  0%  {filter:hue-rotate(0deg)   brightness(1);}
+  50% {filter:hue-rotate(18deg)  brightness(1.06);}
+  100%{filter:hue-rotate(-12deg) brightness(.96);}
+}
+.blob{position:fixed;border-radius:50%;filter:blur(100px);pointer-events:none;z-index:0;}
+.b1{width:700px;height:700px;opacity:.26;background:radial-gradient(circle,rgba(255,63,108,.4),transparent 70%);top:-180px;left:-200px;animation:bf 22s ease-in-out infinite;}
+.b2{width:500px;height:500px;opacity:.22;background:radial-gradient(circle,rgba(255,184,48,.32),transparent 70%);top:35%;right:-130px;animation:bf2 26s ease-in-out infinite;}
+.b3{width:450px;height:450px;opacity:.20;background:radial-gradient(circle,rgba(56,217,245,.28),transparent 70%);bottom:-100px;left:22%;animation:bf3 19s ease-in-out infinite;}
+.b4{width:300px;height:300px;opacity:.16;background:radial-gradient(circle,rgba(163,255,111,.22),transparent 70%);bottom:22%;right:18%;animation:bf 24s ease-in-out infinite reverse;}
+@keyframes bf {0%,100%{transform:translate(0,0) scale(1);}   50%{transform:translate(80px,100px) scale(1.18);}}
+@keyframes bf2{0%,100%{transform:translate(0,0) scale(1);}   50%{transform:translate(-65px,70px) scale(1.14);}}
+@keyframes bf3{0%,100%{transform:translate(0,0) scale(1.1);} 50%{transform:translate(50px,-60px) scale(1);}}
+.dotgrid{
+  position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.055;
+  background-image:radial-gradient(circle,rgba(255,255,255,.9) 1px,transparent 1px);
+  background-size:30px 30px;animation:gd 80s linear infinite;
+}
+@keyframes gd{to{background-position:30px 30px;}}
+.grain{
+  position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.03;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 300 300' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size:200px;
+}
+
+/* ── TOPBAR ── */
+.topbar{
+  position:sticky;top:0;z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:15px 48px;
+  background:rgba(12,9,16,.82);backdrop-filter:blur(28px);
+  border-bottom:1px solid rgba(255,63,108,.12);
+}
+.logo-link{
+  font-family:'Bodoni Moda',serif;font-size:1.4rem;font-weight:900;font-style:italic;
+  background:linear-gradient(90deg,var(--rose),var(--amber));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  text-decoration:none;
+}
+.tb-right{display:flex;align-items:center;gap:28px;}
+.tb-nav a{
+  font-size:.7rem;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;
+  color:rgba(253,246,236,.48);text-decoration:none;
+  padding-bottom:2px;border-bottom:1px solid transparent;transition:color .25s;
+}
+.tb-nav a:hover{color:var(--rose);border-color:var(--rose);}
+.tb-nav a.active{color:var(--amber);border-color:var(--amber);}
+.cart-btn{
+  position:relative;
+  background:rgba(255,63,108,.1);border:1px solid rgba(255,63,108,.3);
+  color:var(--cream);font-family:'Epilogue',sans-serif;
+  font-size:.72rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;
+  padding:9px 20px;border-radius:50px;cursor:pointer;transition:all .3s;overflow:hidden;
+}
+.cart-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--rose),var(--amber));opacity:0;transition:opacity .3s;}
+.cart-btn:hover{border-color:var(--rose);color:#fff;transform:translateY(-2px);box-shadow:0 8px 28px rgba(255,63,108,.32);}
+.cart-btn:hover::before{opacity:1;}
+.cart-btn>*{position:relative;z-index:1;}
+.cbadge{
+  position:absolute;top:-7px;right:-7px;width:19px;height:19px;background:#ff4d6d;
+  color:#fff;font-size:.6rem;font-weight:700;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(255,77,109,.6);
+}
+.cbadge.bump{animation:bump .35s ease;}
+@keyframes bump{50%{transform:scale(1.6);}}
+
+/* ── HERO ── */
+.hero{
+  position:relative;z-index:10;
+  padding:90px 48px 0;max-width:1200px;margin:0 auto;
+  animation:fadeDown .9s ease both;
+}
+.hero-kicker{
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:.68rem;letter-spacing:5px;text-transform:uppercase;color:var(--rose);margin-bottom:22px;
+}
+.hero-kicker::before,.hero-kicker::after{content:'';display:inline-block;width:24px;height:1px;background:var(--rose);opacity:.6;}
+.hero-split{display:grid;grid-template-columns:1fr auto;gap:60px;align-items:end;margin-bottom:50px;}
+.hero-headline{
+  font-family:'Bodoni Moda',serif;
+  font-size:clamp(3rem,8vw,7.5rem);font-weight:900;line-height:.92;letter-spacing:-3px;
+}
+.hl1{display:block;background:linear-gradient(135deg,var(--cream) 0%,rgba(253,246,236,.7) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hl2{display:block;font-style:italic;background:linear-gradient(135deg,var(--rose) 0%,var(--amber) 60%,var(--sky) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-aside{text-align:right;max-width:280px;}
+.hero-aside p{font-size:1rem;line-height:1.78;color:var(--dim);font-weight:300;margin-bottom:24px;}
+.hero-aside .stat-row{display:flex;justify-content:flex-end;gap:28px;}
+.stat .num{font-family:'Bodoni Moda',serif;font-size:2.2rem;font-weight:700;background:linear-gradient(135deg,var(--amber),var(--rose));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;display:block;}
+.stat .lbl{font-size:.6rem;letter-spacing:2px;text-transform:uppercase;color:var(--dim);}
+
+/* ── TYPING BAR ── */
+.typing-bar{
+  position:relative;z-index:10;
+  max-width:1200px;margin:0 auto;padding:18px 48px;
+  display:flex;align-items:center;gap:14px;
+}
+.ty-lbl{font-size:.68rem;letter-spacing:3px;text-transform:uppercase;color:var(--rose);white-space:nowrap;}
+.ty-txt{font-size:.9rem;font-weight:300;color:var(--dim);}
+.tcur{display:inline-block;width:2px;height:1em;background:var(--rose);vertical-align:text-bottom;animation:blink .7s step-end infinite;box-shadow:0 0 6px var(--rose);}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+
+/* ── RIBBON ── */
+.ribbon-wrap{
+  position:relative;z-index:10;
+  background:linear-gradient(90deg,#c0002e,var(--rose),#c0002e);
+  padding:11px 0;overflow:hidden;
+}
+.ribbon-wrap::before,.ribbon-wrap::after{content:'';position:absolute;top:0;bottom:0;width:80px;z-index:2;pointer-events:none;}
+.ribbon-wrap::before{left:0;background:linear-gradient(90deg,var(--ink),transparent);}
+.ribbon-wrap::after {right:0;background:linear-gradient(90deg,transparent,var(--ink));}
+.ribbon-track{display:flex;white-space:nowrap;animation:ribbonScroll 30s linear infinite;}
+@keyframes ribbonScroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+.ribbon-track span{font-family:'Bodoni Moda',serif;font-size:.76rem;font-weight:700;font-style:italic;letter-spacing:3px;text-transform:uppercase;color:#fff;padding:0 32px;opacity:.9;}
+.ribbon-track .dot{color:rgba(255,255,255,.45);font-style:normal;}
+
+/* ── FEATURED STRIP ── */
+.feat-wrap{position:relative;z-index:10;max-width:1200px;margin:2px auto 0;}
+.feat-strip{display:grid;grid-template-columns:2fr 1fr 1fr;gap:3px;background:rgba(255,255,255,.03);}
+.feat-main{height:500px;position:relative;overflow:hidden;cursor:pointer;}
+.feat-s   {height:248px;position:relative;overflow:hidden;cursor:pointer;}
+.feat-col {display:flex;flex-direction:column;gap:3px;}
+.feat-main img,.feat-s img{width:100%;height:100%;object-fit:cover;transition:transform .6s;filter:brightness(.72) saturate(1.2);}
+.feat-main:hover img,.feat-s:hover img{transform:scale(1.07);}
+.fov{position:absolute;inset:0;background:linear-gradient(to top,rgba(12,9,16,.96) 0%,rgba(12,9,16,.25) 55%,transparent 100%);}
+.ftag{position:absolute;top:14px;left:14px;font-size:.58rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;border-radius:3px;}
+.tr{background:var(--rose);color:#fff;}
+.ta{background:var(--amber);color:#000;}
+.ts{background:var(--sky);color:#000;}
+.tl{background:var(--lime);color:#000;}
+.ftxt{position:absolute;bottom:0;left:0;right:0;padding:20px 22px;}
+.ftxt .fmeta{font-size:.6rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--amber);margin-bottom:6px;}
+.ftxt h3{font-family:'Bodoni Moda',serif;font-weight:700;line-height:1.22;color:#fff;}
+.feat-main .ftxt h3{font-size:1.75rem;}
+.feat-s    .ftxt h3{font-size:1rem;}
+.ftxt p{font-size:.74rem;color:rgba(255,255,255,.52);line-height:1.5;margin-top:5px;}
+
+/* ── SECTION HEADER ── */
+.sec-hdr{
+  position:relative;z-index:10;
+  max-width:1200px;margin:70px auto 34px;padding:0 24px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.sec-hdr h2{
+  font-family:'Bodoni Moda',serif;
+  font-size:clamp(1.6rem,3.5vw,2.5rem);font-weight:700;font-style:italic;letter-spacing:-1px;
+}
+.sec-hdr h2 span{-webkit-text-stroke:1px var(--rose);-webkit-text-fill-color:transparent;color:transparent;}
+.va{font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--rose);text-decoration:none;border-bottom:1px solid rgba(255,63,108,.3);transition:all .25s;}
+.va:hover{color:var(--amber);border-color:var(--amber);}
+
+/* ── TOOLBAR ── */
+.toolbar{
+  position:relative;z-index:10;
+  max-width:1200px;margin:0 auto 34px;padding:0 24px;
+  display:flex;flex-wrap:wrap;align-items:center;gap:12px;
+}
+.srch-box{
+  display:flex;align-items:center;gap:10px;
+  background:var(--glass);border:1px solid rgba(255,63,108,.2);
+  border-radius:50px;padding:10px 20px;flex:1;min-width:200px;max-width:320px;
+  backdrop-filter:blur(14px);transition:border-color .3s,box-shadow .3s;
+}
+.srch-box:focus-within{border-color:rgba(255,63,108,.5);box-shadow:0 0 0 3px rgba(255,63,108,.1);}
+.srch-box input{background:none;border:none;outline:none;color:var(--cream);font-family:'Epilogue',sans-serif;font-size:.84rem;width:100%;}
+.srch-box input::placeholder{color:var(--dim);}
+.fbtns{display:flex;gap:8px;flex-wrap:wrap;}
+.fb{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
+  color:var(--dim);font-family:'Epilogue',sans-serif;font-size:.66rem;
+  font-weight:600;letter-spacing:1.8px;text-transform:uppercase;
+  padding:8px 16px;border-radius:50px;cursor:pointer;transition:all .25s;
+}
+.fb:hover,.fb.active{background:rgba(255,63,108,.14);border-color:var(--rose);color:var(--rose);}
+.rc{font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin-left:auto;}
+.rc span{color:var(--amber);font-weight:700;}
+
+/* ── MAG GRID ── */
+.mag-grid{
+  position:relative;z-index:10;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:20px;
+  max-width:1200px;margin:0 auto 70px;padding:0 24px;
+}
+.mcard{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  border-radius:12px;overflow:hidden;display:flex;flex-direction:column;
+  backdrop-filter:blur(14px);position:relative;
+  transition:transform .4s cubic-bezier(.22,1,.36,1),box-shadow .4s,border-color .4s;
+  animation:fadeUp .55s ease both;
+}
+.mcard:hover{transform:translateY(-12px) scale(1.025);border-color:rgba(255,63,108,.45);box-shadow:0 28px 60px rgba(0,0,0,.6),0 0 28px rgba(255,63,108,.1);}
+.mcover{position:relative;width:100%;height:235px;overflow:hidden;background:#1a0020;}
+.mcover img{width:100%;height:100%;object-fit:cover;transition:transform .55s;filter:brightness(.8) saturate(1.15);}
+.mcard:hover .mcover img{transform:scale(1.09);}
+.mcov-grad{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 35%,rgba(12,9,16,.97) 100%);}
+.mcov-sheen{
+  position:absolute;inset:0;
+  background:linear-gradient(118deg,transparent 28%,rgba(255,255,255,.055) 50%,transparent 72%);
+  transform:translateX(-100%);transition:transform .65s ease;
+}
+.mcard:hover .mcov-sheen{transform:translateX(100%);}
+.mbadge{position:absolute;top:11px;left:11px;font-size:.57rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:4px 10px;border-radius:3px;}
+.br{background:var(--rose);color:#fff;}
+.ba{background:var(--amber);color:#000;}
+.bsk{background:var(--sky);color:#000;}
+.bl{background:var(--lime);color:#000;}
+.mprice{position:absolute;bottom:13px;right:13px;font-family:'Bodoni Moda',serif;font-size:1.12rem;font-weight:700;color:var(--amber);}
+.minfo{padding:14px 16px 18px;flex:1;display:flex;flex-direction:column;}
+.minfo h3{font-family:'Bodoni Moda',serif;font-size:1.02rem;font-weight:700;line-height:1.25;color:var(--cream);margin-bottom:3px;}
+.minfo .inum{font-size:.68rem;color:var(--sky);letter-spacing:.5px;margin-bottom:3px;}
+.minfo .mcat{font-size:.6rem;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin-bottom:8px;}
+.minfo .mdesc{font-size:.76rem;line-height:1.62;color:var(--dim);margin-bottom:10px;font-weight:300;}
+.mstars{display:flex;gap:2px;margin-bottom:12px;}
+.ms{font-size:.72rem;color:var(--amber);}
+.ms.e{color:rgba(255,184,48,.15);}
+.spacer{flex:1;}
+.sub-btn{
+  width:100%;position:relative;overflow:hidden;
+  background:rgba(255,63,108,.08);border:1px solid rgba(255,63,108,.28);
+  color:var(--cream);font-family:'Epilogue',sans-serif;font-size:.68rem;font-weight:700;
+  letter-spacing:2px;text-transform:uppercase;
+  padding:11px;border-radius:8px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  transition:border-color .3s,color .3s,transform .3s;
+}
+.sub-btn .sbg{position:absolute;inset:0;background:linear-gradient(135deg,var(--rose),var(--amber),var(--sky));background-size:250%;opacity:0;transition:opacity .35s;animation:sbg 3.5s linear infinite paused;}
+@keyframes sbg{0%{background-position:0% 50%;}100%{background-position:250% 50%;}}
+.sub-btn:hover .sbg{opacity:1;animation-play-state:running;}
+.sub-btn:hover{border-color:var(--rose);color:#000;transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,63,108,.3);}
+.sub-btn>span{position:relative;z-index:1;}
+.sub-btn.added{border-color:var(--sky);}
+
+/* ── EDITORIAL ── */
+.editorial{position:relative;z-index:10;max-width:1200px;margin:80px auto 0;padding:0 24px;}
+.ed-inner{
+  display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;
+  padding:60px;background:var(--glass);
+  border:1px solid rgba(255,63,108,.13);border-radius:20px;
+  backdrop-filter:blur(20px);position:relative;overflow:hidden;
+}
+.ed-inner::before{
+  content:'\201C';position:absolute;top:-30px;left:30px;
+  font-family:'Bodoni Moda',serif;font-size:18rem;font-weight:900;font-style:italic;
+  color:rgba(255,63,108,.04);line-height:1;pointer-events:none;user-select:none;
+}
+.ed-text h2{
+  font-family:'Bodoni Moda',serif;
+  font-size:clamp(1.8rem,3.5vw,2.9rem);font-weight:900;font-style:italic;
+  line-height:1.1;letter-spacing:-1px;margin-bottom:20px;
+}
+.ed-text h2 em{font-style:normal;background:linear-gradient(135deg,var(--rose),var(--amber));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.ed-text p{font-size:.95rem;line-height:1.85;color:var(--dim);font-weight:300;margin-bottom:16px;}
+.ed-text p:last-of-type{margin-bottom:28px;}
+.ed-text .hq{
+  border-left:3px solid var(--rose);padding:14px 20px;
+  font-family:'Bodoni Moda',serif;font-size:1.15rem;font-style:italic;font-weight:700;
+  color:var(--cream);background:rgba(255,63,108,.06);border-radius:0 8px 8px 0;margin:20px 0;
+}
+.cta-row{display:flex;gap:14px;flex-wrap:wrap;}
+.btn-solid{
+  padding:13px 32px;border-radius:50px;cursor:pointer;
+  font-family:'Epilogue',sans-serif;font-size:.74rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  background:linear-gradient(135deg,var(--rose),#c02050);border:none;color:#fff;
+  box-shadow:0 6px 24px rgba(255,63,108,.36);transition:all .3s;
+}
+.btn-solid:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 14px 38px rgba(255,63,108,.5);}
+.btn-outline{
+  padding:13px 32px;border-radius:50px;cursor:pointer;
+  font-family:'Epilogue',sans-serif;font-size:.74rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;
+  background:transparent;border:1px solid rgba(255,63,108,.35);color:var(--cream);transition:all .3s;
+}
+.btn-outline:hover{background:rgba(255,63,108,.12);border-color:var(--rose);color:var(--rose);transform:translateY(-3px);}
+.ed-mosaic{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:200px 200px;gap:10px;}
+.mo{border-radius:10px;overflow:hidden;position:relative;}
+.mo img{width:100%;height:100%;object-fit:cover;filter:brightness(.78) saturate(1.2);transition:transform .55s,filter .55s;}
+.mo:hover img{transform:scale(1.07);filter:brightness(.95) saturate(1.3);}
+.mo:first-child{grid-row:span 2;}
+.mo::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);}
+
+/* ── WHY SECTION ── */
+.why-section{position:relative;z-index:10;max-width:1200px;margin:80px auto 0;padding:0 24px;}
+.why-section h2{font-family:'Bodoni Moda',serif;font-size:clamp(1.6rem,3vw,2.4rem);font-weight:900;font-style:italic;text-align:center;margin-bottom:10px;}
+.why-section h2 span{background:linear-gradient(90deg,var(--amber),var(--rose));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.why-sub{text-align:center;font-size:.84rem;color:var(--dim);letter-spacing:1px;margin-bottom:46px;}
+.why-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;}
+.wcard{
+  background:var(--glass);border:1px solid rgba(255,255,255,.08);
+  border-radius:14px;padding:30px 24px;backdrop-filter:blur(16px);
+  transition:transform .3s,border-color .3s,box-shadow .3s;position:relative;overflow:hidden;
+}
+.wcard::before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,rgba(255,63,108,.06),rgba(56,217,245,.04));opacity:0;transition:opacity .3s;}
+.wcard:hover{transform:translateY(-8px);border-color:rgba(255,184,48,.3);box-shadow:0 20px 50px rgba(0,0,0,.5);}
+.wcard:hover::before{opacity:1;}
+.wcard .wico{font-size:2.4rem;display:block;margin-bottom:14px;}
+.wcard h3{font-family:'Bodoni Moda',serif;font-size:1.1rem;font-weight:700;color:var(--cream);margin-bottom:8px;}
+.wcard p{font-size:.8rem;line-height:1.7;color:var(--dim);font-weight:300;}
+.wcard .cn{position:absolute;top:16px;right:18px;font-family:'Bodoni Moda',serif;font-size:2.8rem;font-weight:900;font-style:italic;color:rgba(255,255,255,.04);line-height:1;}
+
+/* ── CART PANEL ── */
+.ov{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.65);backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .3s;}
+.ov.open{opacity:1;pointer-events:all;}
+.cpanel{position:fixed;top:0;right:0;width:380px;height:100vh;z-index:301;background:rgba(12,9,16,.95);border-left:1px solid rgba(255,63,108,.18);backdrop-filter:blur(28px);transform:translateX(100%);transition:transform .44s cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column;overflow:hidden;}
+.cpanel.open{transform:translateX(0);}
+.cphdr{padding:26px 24px 18px;border-bottom:1px solid rgba(255,63,108,.1);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.cphdr h2{font-family:'Bodoni Moda',serif;font-size:1.4rem;font-style:italic;background:linear-gradient(90deg,var(--rose),var(--amber));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.cpclose{width:34px;height:34px;border-radius:50%;cursor:pointer;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:var(--cream);font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.cpclose:hover{background:rgba(255,63,108,.18);border-color:var(--rose);color:var(--rose);}
+.cpbody{flex:1;overflow-y:auto;padding:18px 24px;}
+.cpbody::-webkit-scrollbar{width:3px;}
+.cpbody::-webkit-scrollbar-thumb{background:rgba(255,63,108,.3);border-radius:2px;}
+.cempty{text-align:center;padding:60px 20px;}
+.cempty .ei{font-size:3rem;opacity:.3;display:block;margin-bottom:14px;}
+.cempty p{font-size:.8rem;color:var(--dim);letter-spacing:1px;}
+.ci{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.05);animation:slideIn .3s ease both;}
+@keyframes slideIn{from{opacity:0;transform:translateX(18px);}}
+.ci-img{width:52px;height:68px;border-radius:6px;overflow:hidden;border:1px solid rgba(255,63,108,.2);flex-shrink:0;}
+.ci-img img{width:100%;height:100%;object-fit:cover;}
+.ci-body{flex:1;}
+.ci-body h4{font-family:'Bodoni Moda',serif;font-size:.88rem;margin-bottom:2px;line-height:1.3;}
+.ci-iss{font-size:.66rem;color:var(--sky);margin-bottom:6px;}
+.ci-bot{display:flex;align-items:center;justify-content:space-between;}
+.ciprice{font-family:'Bodoni Moda',serif;font-size:1rem;font-weight:700;color:var(--amber);}
+.qrow{display:flex;align-items:center;gap:6px;}
+.qb{width:22px;height:22px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:var(--cream);border-radius:4px;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.qb:hover{background:rgba(255,63,108,.18);border-color:var(--rose);color:var(--rose);}
+.qn{font-size:.8rem;font-weight:600;min-width:14px;text-align:center;}
+.rb{background:none;border:none;color:rgba(255,77,109,.4);cursor:pointer;font-size:1rem;transition:color .2s;}
+.rb:hover{color:#ff4d6d;}
+.cpfoot{padding:18px 24px 28px;border-top:1px solid rgba(255,63,108,.1);flex-shrink:0;}
+.trow{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.trow .lbl{font-size:.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--dim);}
+.trow .amt{font-family:'Bodoni Moda',serif;font-size:1.6rem;font-weight:700;color:var(--amber);}
+.chkout{width:100%;background:linear-gradient(135deg,var(--rose),#c02050);border:none;color:#fff;font-family:'Epilogue',sans-serif;font-size:.78rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:15px;border-radius:10px;cursor:pointer;box-shadow:0 6px 24px rgba(255,63,108,.32);transition:transform .3s,box-shadow .3s;}
+.chkout:hover{transform:translateY(-2px);box-shadow:0 14px 40px rgba(255,63,108,.5);}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(22px);background:rgba(12,9,16,.92);border:1px solid rgba(255,63,108,.4);backdrop-filter:blur(22px);color:var(--cream);font-size:.76rem;font-weight:500;letter-spacing:1px;padding:12px 28px;border-radius:50px;z-index:500;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;white-space:nowrap;box-shadow:0 8px 32px rgba(255,63,108,.2);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── FOOTER ── */
+.site-footer{position:relative;z-index:10;margin-top:90px;padding:50px 48px 36px;background:rgba(255,255,255,.03);border-top:1px solid rgba(255,63,108,.1);}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;max-width:1200px;margin:0 auto 40px;}
+.fb-logo{font-family:'Bodoni Moda',serif;font-size:1.6rem;font-weight:900;font-style:italic;background:linear-gradient(90deg,var(--rose),var(--amber));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;display:block;margin-bottom:14px;}
+.footer-brand p{font-size:.82rem;line-height:1.75;color:var(--dim);max-width:260px;}
+.footer-col h4{font-size:.66rem;letter-spacing:3px;text-transform:uppercase;color:var(--rose);margin-bottom:16px;}
+.footer-col a{display:block;font-size:.8rem;color:var(--dim);text-decoration:none;margin-bottom:10px;transition:color .2s;}
+.footer-col a:hover{color:var(--cream);}
+.footer-bottom{max-width:1200px;margin:0 auto;padding-top:28px;border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+.footer-bottom p{font-size:.65rem;letter-spacing:2px;text-transform:uppercase;color:rgba(253,246,236,.24);}
+.footer-bottom span{color:var(--rose);}
+
+@keyframes fadeDown{from{opacity:0;transform:translateY(-26px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeUp  {from{opacity:0;transform:translateY(26px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .topbar{padding:12px 20px;} .tb-nav{display:none;}
+  .hero{padding:60px 20px 0;}
+  .hero-split{grid-template-columns:1fr;gap:24px;}
+  .hero-aside{text-align:left;max-width:100%;}
+  .hero-aside .stat-row{justify-content:flex-start;}
+  .feat-strip{grid-template-columns:1fr;} .feat-main{height:360px;}
+  .ed-inner{grid-template-columns:1fr;gap:36px;padding:36px 24px;}
+  .ed-mosaic{grid-template-rows:160px 160px;}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:32px;}
+  .typing-bar{padding:14px 20px;}
+}
+@media(max-width:600px){
+  .cpanel{width:100%;}
+  .mag-grid{grid-template-columns:repeat(2,1fr);gap:14px;}
+  .why-grid{grid-template-columns:1fr;}
+  .footer-grid{grid-template-columns:1fr;}
+  .footer-bottom{flex-direction:column;text-align:center;}
+  .b1,.b2,.b3,.b4{width:240px;height:240px;filter:blur(65px);}
+  .dotgrid{display:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-base"></div>
+<div class="blob b1"></div><div class="blob b2"></div>
+<div class="blob b3"></div><div class="blob b4"></div>
+<div class="dotgrid"></div><div class="grain"></div>
+
+<!-- CART -->
+<div class="ov" id="ov" onclick="toggleCart()"></div>
+<div class="cpanel" id="cpanel">
+  <div class="cphdr"><h2>🛒 Cart</h2><button class="cpclose" onclick="toggleCart()">✕</button></div>
+  <div class="cpbody" id="cpbody"><div class="cempty"><span class="ei">📦</span><p>Cart is empty.<br>Subscribe to a magazine!</p></div></div>
+  <div class="cpfoot">
+    <div class="trow"><span class="lbl">Total</span><span class="amt" id="cartTotal">₹0</span></div>
+    <button class="chkout" onclick="checkout()">Proceed to Checkout →</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <a href="index.html" class="logo-link">My Library</a>
+  <div class="tb-right">
+    <nav class="tb-nav">
+      <a href="books.html">Books</a>
+      <a href="magazines.html" class="active">Magazines</a>
+      <a href="journals.html">Journals</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <button class="cart-btn" onclick="toggleCart()">
+      <span>🛒 Cart</span><span class="cbadge" id="cbadge">0</span>
+    </button>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-kicker">📰 My Library — Magazine Collection</div>
+  <div class="hero-split">
+    <div>
+      <h1 class="hero-headline">
+        <span class="hl1">The World's</span>
+        <span class="hl2">Best Reads.</span>
+      </h1>
+    </div>
+    <div class="hero-aside">
+      <p>Curated magazines from every corner of the world — fashion, science, business, lifestyle and more. New issues every week, delivered straight to your shelf.</p>
+      <div class="stat-row">
+        <div class="stat"><span class="num">200+</span><span class="lbl">Titles</span></div>
+        <div class="stat"><span class="num">30</span><span class="lbl">Genres</span></div>
+        <div class="stat"><span class="num">Weekly</span><span class="lbl">Updates</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TYPING BAR -->
+<div class="typing-bar">
+  <span class="ty-lbl">Now Reading →</span>
+  <span class="ty-txt" id="tyTxt"></span><span class="tcur"></span>
+</div>
+
+<!-- RIBBON -->
+<div class="ribbon-wrap">
+  <div class="ribbon-track" id="rtrack"></div>
+</div>
+
+<!-- FEATURED -->
+<div class="feat-wrap">
+  <div class="feat-strip">
+    <div class="feat-main">
+      <img src="https://images.unsplash.com/photo-1512820790803-83ca734da794?w=800&q=80" alt="Cover"/>
+      <div class="fov"></div>
+      <div class="ftag tr">Cover Story</div>
+      <div class="ftxt">
+        <div class="fmeta">National Geographic · March 2026</div>
+        <h3>Our Planet's Hidden Wonders — A Visual Journey</h3>
+        <p>From the Amazon's depths to Himalayan peaks — nature's most breathtaking secrets revealed.</p>
+      </div>
+    </div>
+    <div class="feat-col">
+      <div class="feat-s">
+        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=500&q=80" alt="Vogue"/>
+        <div class="fov"></div>
+        <div class="ftag ta">Fashion</div>
+        <div class="ftxt"><div class="fmeta">Vogue · March 2026</div><h3>Spring Collections That Redefine Style</h3></div>
+      </div>
+      <div class="feat-s">
+        <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=500&q=80" alt="Wired"/>
+        <div class="fov"></div>
+        <div class="ftag ts">Technology</div>
+        <div class="ftxt"><div class="fmeta">Wired · Feb 2026</div><h3>AI Is Reshaping How We Work Forever</h3></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION HEADER -->
+<div class="sec-hdr">
+  <h2>All <span>Magazines</span></h2>
+  <a href="#" class="va">View All Issues →</a>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <div class="srch-box">
+    <span style="opacity:.5">🔍</span>
+    <input type="text" id="srchInp" placeholder="Search magazines, topics…" oninput="filterMags()"/>
+  </div>
+  <div class="fbtns">
+    <button class="fb active" onclick="setF('All',this)">All</button>
+    <button class="fb" onclick="setF('Technology',this)">Tech</button>
+    <button class="fb" onclick="setF('Fashion',this)">Fashion</button>
+    <button class="fb" onclick="setF('Science',this)">Science</button>
+    <button class="fb" onclick="setF('Business',this)">Business</button>
+    <button class="fb" onclick="setF('Lifestyle',this)">Lifestyle</button>
+    <button class="fb" onclick="setF('Sports',this)">Sports</button>
+  </div>
+  <div class="rc">Showing <span id="rcNum">24</span> magazines</div>
+</div>
+
+<!-- MAG GRID -->
+<div class="mag-grid" id="magGrid"></div>
+
+<!-- EDITORIAL -->
+<div class="editorial">
+  <div class="ed-inner">
+    <div class="ed-text">
+      <h2>Why <em>Reading Magazines</em> Still Matters in 2026</h2>
+      <p>In a world flooded with fleeting social media posts and 30-second clips, magazines offer something truly rare — depth, craft, and intention. Every page is curated by world-class editors who dedicate months to getting the story absolutely right.</p>
+      <div class="hq">"A magazine is a conversation between the world's sharpest minds and your most curious self."</div>
+      <p>From the stunning photography of National Geographic to the sharp financial analysis in The Economist, our collection brings you the finest journalism, storytelling, and visual culture from across the globe — all in one place.</p>
+      <div class="cta-row">
+        <button class="btn-solid" onclick="document.querySelector('.mag-grid').scrollIntoView({behavior:'smooth'})">Browse Collection</button>
+        <button class="btn-outline">Learn More</button>
+      </div>
+    </div>
+    <div class="ed-mosaic">
+      <div class="mo"><img src="https://images.unsplash.com/photo-1457369804613-52c61a468e7d?w=600&q=80" alt="Reading"/></div>
+      <div class="mo"><img src="https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=400&q=80" alt="Library"/></div>
+      <div class="mo"><img src="https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=400&q=80" alt="Magazine"/></div>
+    </div>
+  </div>
+</div>
+
+<!-- WHY -->
+<div class="why-section" style="margin-bottom:80px;">
+  <h2>Why Choose <span>Our Library</span>?</h2>
+  <p class="why-sub">Everything you need, beautifully curated in one place</p>
+  <div class="why-grid">
+    <div class="wcard"><span class="cn">01</span><span class="wico">🌍</span><h3>World-Class Titles</h3><p>Access over 200 international magazine titles spanning every genre, language, and culture — all in one beautiful place.</p></div>
+    <div class="wcard"><span class="cn">02</span><span class="wico">📅</span><h3>Weekly New Issues</h3><p>Fresh issues arrive every week. Never miss a publication with our automatic new-arrival alerts and smart notifications.</p></div>
+    <div class="wcard"><span class="cn">03</span><span class="wico">📲</span><h3>Read Anywhere</h3><p>Whether on mobile, tablet, or desktop — your subscriptions follow you everywhere, offline or online.</p></div>
+    <div class="wcard"><span class="cn">04</span><span class="wico">💎</span><h3>Exclusive Access</h3><p>Premium subscribers get early access to special editions, collector's issues, and behind-the-scenes editorial content.</p></div>
+    <div class="wcard"><span class="cn">05</span><span class="wico">🔒</span><h3>Safe & Secure</h3><p>Your subscriptions and payments are fully encrypted and protected. Cancel anytime with no hidden fees whatsoever.</p></div>
+    <div class="wcard"><span class="cn">06</span><span class="wico">🎁</span><h3>Gift a Subscription</h3><p>Share the joy of reading. Gift any magazine subscription to friends, family, or colleagues with a personalised note.</p></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <span class="fb-logo">My Library</span>
+      <p>Your gateway to the world's finest books, magazines, and academic journals. Curated with love for curious minds everywhere.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Explore</h4>
+      <a href="books.html">Books</a>
+      <a href="magazines.html">Magazines</a>
+      <a href="journals.html">Journals</a>
+      <a href="#">New Arrivals</a>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <a href="#">Help Centre</a>
+      <a href="#">FAQs</a>
+      <a href="#">Contact Us</a>
+      <a href="#">Returns</a>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="#">About Us</a>
+      <a href="#">Blog</a>
+      <a href="#">Careers</a>
+      <a href="#">Privacy Policy</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2026 My Library. All Rights Reserved.</p>
+    <p>Crafted with <span>♥</span> for readers everywhere.</p>
+  </div>
+</footer>
+
+<script>
+/* DATA */
+const MAGS=[
+  {id:1,  title:"National Geographic", issue:"March 2026",     cat:"Science",    price:149, rating:5, bc:"br", bdg:"🔥 Hot",   img:"https://images.unsplash.com/photo-1508739773434-c26b3d09e071?w=400&q=80",  desc:"Earth's most breathtaking photography and stories."},
+  {id:2,  title:"Time Magazine",       issue:"Feb 2026",       cat:"Business",   price:129, rating:5, bc:"ba", bdg:"Trending", img:"https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=400&q=80",  desc:"The world's defining stories, told brilliantly."},
+  {id:3,  title:"Vogue",               issue:"March 2026",     cat:"Fashion",    price:199, rating:5, bc:"br", bdg:"New",      img:"https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80",  desc:"Fashion, beauty and culture at its absolute finest."},
+  {id:4,  title:"Forbes",              issue:"Jan 2026",       cat:"Business",   price:179, rating:4, bc:"ba", bdg:"Popular",  img:"https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400&q=80",  desc:"Profiles of the boldest business minds on Earth."},
+  {id:5,  title:"Wired",               issue:"Feb 2026",       cat:"Technology", price:159, rating:5, bc:"bsk",bdg:"New",      img:"https://images.unsplash.com/photo-1518770660439-4636190af475?w=400&q=80",  desc:"Tech that shapes the future, explained clearly."},
+  {id:6,  title:"Scientific American", issue:"March 2026",     cat:"Science",    price:139, rating:5, bc:"bl", bdg:"Trending", img:"https://images.unsplash.com/photo-1532094349884-543559b5c3a7?w=400&q=80",  desc:"Science made accessible and fascinating for everyone."},
+  {id:7,  title:"The Economist",       issue:"Mar 2026",       cat:"Business",   price:189, rating:5, bc:"br", bdg:"🔥 Hot",   img:"https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=400&q=80",  desc:"Sharp, authoritative global analysis every week."},
+  {id:8,  title:"Sports Illustrated",  issue:"Feb 2026",       cat:"Sports",     price:119, rating:4, bc:"ba", bdg:"Popular",  img:"https://images.unsplash.com/photo-1517649763962-0c623066013b?w=400&q=80",  desc:"The greatest sports stories ever told."},
+  {id:9,  title:"Cosmopolitan",        issue:"March 2026",     cat:"Lifestyle",  price:149, rating:4, bc:"br", bdg:"New",      img:"https://images.unsplash.com/photo-1512438248247-f0f2a5a8b7f0?w=400&q=80",  desc:"Bold advice for living your boldest, best life."},
+  {id:10, title:"Popular Mechanics",   issue:"Jan 2026",       cat:"Technology", price:129, rating:4, bc:"",   bdg:"",         img:"https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=400&q=80",  desc:"How the world works, brilliantly explained."},
+  {id:11, title:"Discover",            issue:"Feb 2026",       cat:"Science",    price:119, rating:4, bc:"bl", bdg:"Trending", img:"https://images.unsplash.com/photo-1507413245164-6160d8298b31?w=400&q=80",  desc:"Where science meets the wonder of everyday life."},
+  {id:12, title:"Harvard Business Review",issue:"Mar 2026",    cat:"Business",   price:249, rating:5, bc:"br", bdg:"🔥 Hot",   img:"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=80",  desc:"Management ideas that shape entire industries."},
+  {id:13, title:"Elle",                issue:"March 2026",     cat:"Fashion",    price:169, rating:4, bc:"br", bdg:"New",      img:"https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=400&q=80",  desc:"Where high fashion meets culture and real women."},
+  {id:14, title:"GQ",                  issue:"Feb 2026",       cat:"Lifestyle",  price:149, rating:4, bc:"ba", bdg:"Popular",  img:"https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=400&q=80",  desc:"Style, culture and the art of modern living."},
+  {id:15, title:"MIT Technology Review",issue:"Jan 2026",      cat:"Technology", price:219, rating:5, bc:"bsk",bdg:"Trending", img:"https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=400&q=80",  desc:"The intelligence shaping tomorrow's technology."},
+  {id:16, title:"New Scientist",       issue:"March 2026",     cat:"Science",    price:139, rating:5, bc:"",   bdg:"",         img:"https://images.unsplash.com/photo-1446776877081-d282a0f896e2?w=400&q=80",  desc:"Science news for the genuinely intellectually curious."},
+  {id:17, title:"Architectural Digest",issue:"Feb 2026",       cat:"Lifestyle",  price:179, rating:4, bc:"br", bdg:"New",      img:"https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=400&q=80",  desc:"The world's most beautiful interiors and architecture."},
+  {id:18, title:"Bloomberg Businessweek",issue:"Mar 2026",     cat:"Business",   price:199, rating:4, bc:"ba", bdg:"🔥 Hot",   img:"https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=400&q=80",  desc:"Authoritative deep dives into the global economy."},
+  {id:19, title:"Runner's World",      issue:"Jan 2026",       cat:"Sports",     price:109, rating:4, bc:"bl", bdg:"Popular",  img:"https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=400&q=80",  desc:"Training wisdom, nutrition, and running inspiration."},
+  {id:20, title:"Bon Appétit",         issue:"Feb 2026",       cat:"Lifestyle",  price:129, rating:5, bc:"ba", bdg:"Trending", img:"https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=400&q=80",  desc:"Food culture and recipes truly worth savoring."},
+  {id:21, title:"TechCrunch Mag",      issue:"Mar 2026",       cat:"Technology", price:169, rating:4, bc:"bsk",bdg:"New",      img:"https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=400&q=80",  desc:"Startup culture, venture capital, and tech innovation."},
+  {id:22, title:"Marie Claire",        issue:"Mar 2026",       cat:"Fashion",    price:159, rating:4, bc:"br", bdg:"Popular",  img:"https://images.unsplash.com/photo-1483985988355-763728e1935b?w=400&q=80",  desc:"Fashion, feminism and women's issues worldwide."},
+  {id:23, title:"Fast Company",        issue:"Jan 2026",       cat:"Business",   price:149, rating:4, bc:"ba", bdg:"Trending", img:"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=80",  desc:"Where innovation and creative business thinking collide."},
+  {id:24, title:"Wallpaper*",          issue:"Feb 2026",       cat:"Lifestyle",  price:219, rating:5, bc:"bsk",bdg:"Trending", img:"https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&q=80",  desc:"Design, architecture and contemporary global culture."},
+];
+
+let cart=[],activeF='All',sq='';
+
+function renderGrid(){
+  const g=document.getElementById('magGrid');
+  const list=MAGS.filter(m=>{
+    const gok=activeF==='All'||m.cat===activeF;
+    const q=sq.toLowerCase();
+    const sok=!q||m.title.toLowerCase().includes(q)||m.cat.toLowerCase().includes(q)||m.issue.toLowerCase().includes(q);
+    return gok&&sok;
+  });
+  document.getElementById('rcNum').textContent=list.length;
+  if(!list.length){
+    g.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:80px 20px;"><span style="font-size:3rem;display:block;margin-bottom:16px;opacity:.35">🔍</span><p style="color:var(--dim);letter-spacing:1px;">No magazines found.</p></div>`;
+    return;
+  }
+  g.innerHTML=list.map((m,i)=>`
+    <div class="mcard" style="animation-delay:${Math.min(i*.045,1.2)}s">
+      <div class="mcover">
+        <img src="${m.img}" alt="${m.title}" loading="lazy" onerror="this.src='https://placehold.co/215x235/1a0020/ff3f6c?text=📰'"/>
+        <div class="mcov-grad"></div>
+        <div class="mcov-sheen"></div>
+        ${m.bc?`<div class="mbadge ${m.bc}">${m.bdg}</div>`:''}
+        <div class="mprice">₹${m.price}</div>
+      </div>
+      <div class="minfo">
+        <h3>${m.title}</h3>
+        <div class="inum">${m.issue}</div>
+        <div class="mcat">${m.cat}</div>
+        <div class="mdesc">${m.desc}</div>
+        <div class="mstars">${[1,2,3,4,5].map(s=>`<span class="ms${s>m.rating?' e':''}">★</span>`).join('')}</div>
+        <div class="spacer"></div>
+        <button class="sub-btn" id="sb-${m.id}" onclick="addToCart(${m.id})">
+          <div class="sbg"></div>
+          <span>📰 Subscribe Now</span>
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function setF(f,el){activeF=f;document.querySelectorAll('.fb').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderGrid();}
+function filterMags(){sq=document.getElementById('srchInp').value;renderGrid();}
+
+function addToCart(id){
+  const m=MAGS.find(x=>x.id===id);
+  const ex=cart.find(c=>c.id===id);
+  ex?ex.qty++:cart.push({...m,qty:1});
+  updateCart();animBtn(id);
+  showToast(`📰 "${m.title}" added to cart!`);
+}
+function animBtn(id){
+  const b=document.getElementById(`sb-${id}`);
+  if(!b)return;
+  b.classList.add('added');b.querySelector('span').textContent='✓ Subscribed!';
+  setTimeout(()=>{b.classList.remove('added');b.querySelector('span').textContent='📰 Subscribe Now';},1400);
+  const bd=document.getElementById('cbadge');bd.classList.add('bump');setTimeout(()=>bd.classList.remove('bump'),400);
+}
+function removeItem(id){cart=cart.filter(c=>c.id!==id);updateCart();}
+function chQty(id,d){const it=cart.find(c=>c.id===id);if(!it)return;it.qty+=d;if(it.qty<=0)removeItem(id);else updateCart();}
+function updateCart(){
+  const total=cart.reduce((s,c)=>s+c.qty*c.price,0);
+  const count=cart.reduce((s,c)=>s+c.qty,0);
+  document.getElementById('cbadge').textContent=count;
+  document.getElementById('cartTotal').textContent=`₹${total}`;
+  const el=document.getElementById('cpbody');
+  if(!cart.length){el.innerHTML=`<div class="cempty"><span class="ei">📦</span><p>Cart is empty.<br>Subscribe to a magazine!</p></div>`;return;}
+  el.innerHTML=cart.map(it=>`
+    <div class="ci">
+      <div class="ci-img"><img src="${it.img}" alt="${it.title}" onerror="this.src='https://placehold.co/52x68/1a0020/ff3f6c?text=📰'"/></div>
+      <div class="ci-body">
+        <h4>${it.title}</h4>
+        <div class="ci-iss">${it.issue}</div>
+        <div class="ci-bot">
+          <span class="ciprice">₹${it.price*it.qty}</span>
+          <div class="qrow">
+            <button class="qb" onclick="chQty(${it.id},-1)">−</button>
+            <span class="qn">${it.qty}</span>
+            <button class="qb" onclick="chQty(${it.id},1)">+</button>
+            <button class="rb" onclick="removeItem(${it.id})">🗑</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+function toggleCart(){document.getElementById('cpanel').classList.toggle('open');document.getElementById('ov').classList.toggle('open');}
+function checkout(){
+  if(!cart.length){showToast('⚠️ Cart is empty!');return;}
+  const t=cart.reduce((s,c)=>s+c.qty*c.price,0);
+  showToast(`✅ Order placed! Total: ₹${t}`);
+  cart=[];updateCart();toggleCart();
+}
+let tt;
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2800);}
+
+/* RIBBON */
+const LABELS=['National Geographic','Vogue','Wired','The Economist','Time','Forbes','Scientific American','Cosmopolitan','GQ','Sports Illustrated','Harvard Business Review','Bon Appétit'];
+const rt=document.getElementById('rtrack');
+const mk=LABELS.map(l=>`<span>${l}</span><span class="dot">✦</span>`).join('');
+rt.innerHTML=mk+mk;
+
+/* TYPING */
+const PH=['The latest issue of National Geographic is breathtaking…','Vogue Spring 2026 just dropped. Explore it now.','Wired unpacks the future of AI this month.','Harvard Business Review: leadership redefined.','Your favourite reads, all in one place. ✦','New arrivals every week — never miss an issue.'];
+let pi=0,ci=0,del=false,wt=0;
+const tel=document.getElementById('tyTxt');
+function type(){
+  const c=PH[pi];
+  if(wt>0){wt--;setTimeout(type,80);return;}
+  if(!del){ci++;tel.textContent=c.slice(0,ci);if(ci>=c.length){del=true;wt=32;setTimeout(type,80);}else setTimeout(type,48);}
+  else{ci--;tel.textContent=c.slice(0,ci);if(ci===0){del=false;pi=(pi+1)%PH.length;setTimeout(type,350);}else setTimeout(type,24);}
+}
+setTimeout(type,1200);
+renderGrid();
+</script>
+</body>
+</html>
